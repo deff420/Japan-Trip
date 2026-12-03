@@ -3644,5 +3644,556 @@
       });
     })();
   </script>
+
+  <!-- ==================== REAL-TIME RESTAURANT SWAP FEATURE ==================== -->
+  <style>
+    .swap-food-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1.5px solid #D97706;
+      background: #FFFBEB;
+      color: #B45309;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .swap-food-btn:hover {
+      background: #FEF3C7;
+      transform: translateY(-1px);
+    }
+    .swap-edited-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FCD34D;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .card.is-swapped {
+      border-color: #F59E0B !important;
+      box-shadow: 0 4px 16px rgba(217, 119, 6, 0.14);
+    }
+
+    .swap-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 1250;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .swap-modal-backdrop.open {
+      display: flex;
+    }
+    .swap-modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #FFFDF9;
+      border: 1px solid #E7DFD3;
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+      padding: 18px 18px 20px;
+      color: #1F2937;
+      animation: swapFadeIn 0.22s ease;
+    }
+    @keyframes swapFadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .swap-modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #ECE5D8;
+    }
+    .swap-modal-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #1B365D;
+    }
+    .swap-modal-sub {
+      font-size: 12px;
+      color: #6B7280;
+      margin-top: 2px;
+    }
+    .swap-close-x {
+      background: #F3EFE8;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+      color: #4B5563;
+      flex-shrink: 0;
+    }
+    .swap-section-label {
+      font-size: 12.2px;
+      font-weight: 700;
+      color: #1B365D;
+      margin: 14px 0 7px;
+    }
+    .swap-preset-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 128px;
+      overflow-y: auto;
+      padding: 2px 0;
+    }
+    .swap-preset-chip {
+      background: #FFFFFF;
+      border: 1px solid #DDD4C5;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      color: #1F2937;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .swap-preset-chip:hover {
+      border-color: #D97706;
+      background: #FFFBEB;
+      color: #92400E;
+    }
+    .swap-field {
+      margin-bottom: 10px;
+    }
+    .swap-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+    .swap-input, .swap-textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1.5px solid #D8CFC0;
+      background: #FFFFFF;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: #111827;
+    }
+    .swap-input:focus, .swap-textarea:focus {
+      outline: none;
+      border-color: #1B365D;
+      box-shadow: 0 0 0 3px rgba(27, 54, 93, 0.1);
+    }
+    .swap-textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+    .swap-modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #ECE5D8;
+    }
+    .swap-btn-primary {
+      flex: 1 1 150px;
+      background: #1B365D;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .swap-btn-primary:hover { background: #142847; }
+    .swap-btn-reset {
+      background: #FEF2F2;
+      color: #B91C1C;
+      border: 1px solid #FECACA;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 12.8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .swap-btn-share {
+      width: 100%;
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 12.8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .swap-btn-share:hover { background: #D1FAE5; }
+
+    @media print {
+      .swap-food-btn, .swap-modal-backdrop { display: none !important; }
+    }
+  </style>
+
+  <div class="swap-modal-backdrop" id="foodSwapModal" role="dialog" aria-modal="true" aria-labelledby="swapModalTitle">
+    <div class="swap-modal-card">
+      <div class="swap-modal-head">
+        <div>
+          <div class="swap-modal-title" id="swapModalTitle">🍽️ เปลี่ยนร้านอาหารมื้อนี้</div>
+          <div class="swap-modal-sub" id="swapModalSub">บันทึกอัตโนมัติในเครื่อง + คัดลอกลิงก์แชร์ให้อีกเครื่องได้</div>
+        </div>
+        <button type="button" class="swap-close-x" id="swapCloseX" aria-label="ปิด">✕</button>
+      </div>
+
+      <div class="swap-section-label">📌 เลือกด่วนจาก “ลายแทงร้านเด็ด” ในทริป (แตะเพื่อเติมข้อมูลทันที)</div>
+      <div class="swap-preset-list" id="swapPresetList"></div>
+
+      <div class="swap-section-label">✏️ หรือกรอก / ปรับรายละเอียดร้านใหม่เอง</div>
+      <form id="swapFoodForm">
+        <div class="swap-field">
+          <label for="swapTitleInput">ชื่อร้านอาหาร / กิจกรรมมื้อนี้ *</label>
+          <input type="text" id="swapTitleInput" class="swap-input" required placeholder="เช่น Gyukatsu Motomura Shinjuku หรือ Ichiran Ramen">
+        </div>
+        <div class="swap-field">
+          <label for="swapJpInput">ชื่อภาษาญี่ปุ่น / ย่าน (ไม่บังคับ)</label>
+          <input type="text" id="swapJpInput" class="swap-input" placeholder="เช่น 新宿 (Shinjuku)">
+        </div>
+        <div class="swap-field">
+          <label for="swapDescInput">รายละเอียด / เมนูแนะนำ / โน้ตจองคิว</label>
+          <textarea id="swapDescInput" class="swap-textarea" placeholder="เช่น จองคิวเวลา 19:30 น. สั่งชุดเนื้อวากิว A5"></textarea>
+        </div>
+        <div class="swap-field">
+          <label for="swapMapInput">ลิงก์ Google Maps (เว้นว่างได้ ระบบสร้างลิงก์ค้นหาให้เอง)</label>
+          <input type="url" id="swapMapInput" class="swap-input" placeholder="https://maps.app.goo.gl/...">
+        </div>
+
+        <div class="swap-modal-actions">
+          <button type="submit" class="swap-btn-primary">💾 บันทึกร้านใหม่</button>
+          <button type="button" class="swap-btn-reset" id="swapResetBtn">↩️ คืนค่าร้านเดิม</button>
+          <button type="button" class="swap-btn-share" id="swapShareBtn">📤 คัดลอกลิงก์แผนที่อัปเดตแล้ว (ส่งให้น้องแพรว)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const STORAGE_KEY = 'japanTrip2026_swappedFoods_v1';
+    const originals = new Map();
+    let currentSlotId = null;
+
+    function showNotice(msg) {
+      const toast = document.getElementById('ttsToast');
+      if (toast) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(window.__swapToastTimer);
+        window.__swapToastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+      } else {
+        alert(msg);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function encodePayload(obj) {
+      const bytes = new TextEncoder().encode(JSON.stringify(obj));
+      let bin = '';
+      bytes.forEach((b) => (bin += String.fromCharCode(b)));
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodePayload(str) {
+      try {
+        const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+        const bin = atob(b64);
+        const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+        return JSON.parse(new TextDecoder().decode(bytes));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function loadSaved() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveAll(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function importFromHashIfAny() {
+      const hash = window.location.hash || '';
+      const match = hash.match(/swap=([A-Za-z0-9\-_]+)/);
+      if (!match) return;
+      const imported = decodePayload(match[1]);
+      if (imported && typeof imported === 'object') {
+        saveAll(Object.assign({}, loadSaved(), imported));
+        try {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        } catch (e) {}
+        setTimeout(() => showNotice('✅ โหลดร้านอาหารที่อัปเดตจากลิงก์แชร์เรียบร้อย!'), 500);
+      }
+    }
+
+    function buildPresets() {
+      const container = document.getElementById('swapPresetList');
+      if (!container) return;
+      container.innerHTML = '';
+      const foodCards = document.querySelectorAll('section[data-section="food"] article.card');
+      foodCards.forEach((fc) => {
+        const titleEl = fc.querySelector('.card-title');
+        const badgeEl = fc.querySelector('.badge');
+        const descEl = fc.querySelector('.card-desc');
+        const mapEl = fc.querySelector('a.map-btn');
+        if (!titleEl) return;
+
+        const title = titleEl.textContent.trim();
+        const area = badgeEl ? badgeEl.textContent.trim() : '';
+        const desc = descEl ? descEl.textContent.trim().replace(/\s+/g, ' ') : '';
+        const mapHref = mapEl ? mapEl.getAttribute('href') : '';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'swap-preset-chip';
+        btn.innerHTML = '<strong>' + escapeHtml(title) + '</strong>' + (area ? ' · ' + escapeHtml(area) : '');
+        btn.addEventListener('click', () => {
+          document.getElementById('swapTitleInput').value = title;
+          document.getElementById('swapJpInput').value = area;
+          document.getElementById('swapDescInput').value = desc;
+          document.getElementById('swapMapInput').value = mapHref;
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function applyCardState(slotId, customData) {
+      const orig = originals.get(slotId);
+      if (!orig) return;
+      const card = orig.card;
+      const titleEl = card.querySelector('.card-title');
+      let jpEl = card.querySelector('.card-jp');
+      const descEl = card.querySelector('.card-desc');
+      const mapEl = card.querySelector('a.map-btn:not(.secondary)') || card.querySelector('a.map-btn');
+
+      if (!customData) {
+        if (titleEl) titleEl.innerHTML = orig.titleHtml;
+        if (jpEl) {
+          jpEl.textContent = orig.jpText;
+          jpEl.style.display = orig.jpText ? '' : 'none';
+        }
+        if (descEl) descEl.innerHTML = orig.descHtml;
+        if (mapEl) {
+          mapEl.setAttribute('href', orig.mapHref);
+          mapEl.textContent = orig.mapText;
+        }
+        card.classList.remove('is-swapped');
+        return;
+      }
+
+      if (titleEl) {
+        titleEl.innerHTML =
+          escapeHtml(customData.title) +
+          '<span class="swap-edited-badge">✏️ เปลี่ยนร้านแล้ว</span>';
+      }
+
+      if (customData.jp) {
+        if (!jpEl && titleEl) {
+          jpEl = document.createElement('div');
+          jpEl.className = 'card-jp';
+          titleEl.insertAdjacentElement('afterend', jpEl);
+        }
+        if (jpEl) {
+          jpEl.textContent = customData.jp;
+          jpEl.style.display = '';
+        }
+      } else if (jpEl) {
+        jpEl.textContent = '';
+        jpEl.style.display = 'none';
+      }
+
+      if (descEl) {
+        descEl.innerHTML = escapeHtml(customData.desc || 'ปรับเปลี่ยนร้านใหม่เรียบร้อย').replace(/\n/g, '<br>');
+      }
+
+      if (mapEl) {
+        const targetUrl =
+          customData.mapUrl && /^https?:\/\//i.test(customData.mapUrl.trim())
+            ? customData.mapUrl.trim()
+            : 'https://www.google.com/maps/search/?api=1&query=' +
+              encodeURIComponent((customData.title + ' ' + (customData.jp || 'Japan')).trim());
+        mapEl.setAttribute('href', targetUrl);
+        const shortName = customData.title.length > 26 ? customData.title.slice(0, 26) + '…' : customData.title;
+        mapEl.textContent = '📍 ' + shortName;
+      }
+
+      card.classList.add('is-swapped');
+    }
+
+    function openModal(slotId) {
+      currentSlotId = slotId;
+      const orig = originals.get(slotId);
+      const saved = loadSaved()[slotId];
+      document.getElementById('swapModalSub').textContent = orig.dayLabel + ' • ร้านเดิม: ' + orig.titleText;
+      document.getElementById('swapTitleInput').value = saved ? saved.title : orig.titleText;
+      document.getElementById('swapJpInput').value = saved ? saved.jp || '' : orig.jpText;
+      document.getElementById('swapDescInput').value = saved ? saved.desc || '' : orig.descText;
+      document.getElementById('swapMapInput').value = saved ? saved.mapUrl || '' : orig.mapHref;
+      document.getElementById('foodSwapModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('foodSwapModal').classList.remove('open');
+      currentSlotId = null;
+    }
+
+    function init() {
+      importFromHashIfAny();
+      buildPresets();
+
+      const savedAll = loadSaved();
+      const daySections = document.querySelectorAll('section[data-section^="day"]');
+
+      daySections.forEach((sec) => {
+        const dayKey = sec.getAttribute('data-section') || 'day';
+        const dayLabel = dayKey.toUpperCase().replace('DAY', 'Day ');
+        const eatCards = Array.from(sec.querySelectorAll('article.card')).filter((c) =>
+          c.querySelector('.cat-eat')
+        );
+
+        eatCards.forEach((card, idx) => {
+          const slotId = card.id || (dayKey + '-eat-' + idx);
+          const titleEl = card.querySelector('.card-title');
+          const jpEl = card.querySelector('.card-jp');
+          const descEl = card.querySelector('.card-desc');
+          const mapEl = card.querySelector('a.map-btn:not(.secondary)') || card.querySelector('a.map-btn');
+          const bodyEl = card.querySelector('.card-body') || card;
+          let actionsEl = card.querySelector('.card-actions');
+
+          if (!actionsEl) {
+            actionsEl = document.createElement('div');
+            actionsEl.className = 'card-actions';
+            bodyEl.appendChild(actionsEl);
+          }
+
+          originals.set(slotId, {
+            card,
+            dayLabel,
+            titleHtml: titleEl ? titleEl.innerHTML : '',
+            titleText: titleEl ? titleEl.textContent.trim() : '',
+            jpText: jpEl ? jpEl.textContent.trim() : '',
+            descHtml: descEl ? descEl.innerHTML : '',
+            descText: descEl ? descEl.textContent.trim().replace(/\s+/g, ' ') : '',
+            mapHref: mapEl ? mapEl.getAttribute('href') : '',
+            mapText: mapEl ? mapEl.textContent.trim() : '📍 เปิดแผนที่'
+          });
+
+          const swapBtn = document.createElement('button');
+          swapBtn.type = 'button';
+          swapBtn.className = 'swap-food-btn';
+          swapBtn.innerHTML = '🔄 เปลี่ยนร้าน';
+          swapBtn.addEventListener('click', () => openModal(slotId));
+          actionsEl.appendChild(swapBtn);
+
+          if (savedAll[slotId]) {
+            applyCardState(slotId, savedAll[slotId]);
+          }
+        });
+      });
+
+      const modal = document.getElementById('foodSwapModal');
+      document.getElementById('swapCloseX').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      document.getElementById('swapFoodForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!currentSlotId) return;
+        const title = document.getElementById('swapTitleInput').value.trim();
+        if (!title) return;
+
+        const entry = {
+          title,
+          jp: document.getElementById('swapJpInput').value.trim(),
+          desc: document.getElementById('swapDescInput').value.trim(),
+          mapUrl: document.getElementById('swapMapInput').value.trim()
+        };
+
+        const all = loadSaved();
+        all[currentSlotId] = entry;
+        saveAll(all);
+        applyCardState(currentSlotId, entry);
+        closeModal();
+        showNotice('✅ เปลี่ยนร้านเป็น “' + title + '” เรียบร้อยแล้ว!');
+      });
+
+      document.getElementById('swapResetBtn').addEventListener('click', () => {
+        if (!currentSlotId) return;
+        const all = loadSaved();
+        delete all[currentSlotId];
+        saveAll(all);
+        applyCardState(currentSlotId, null);
+        closeModal();
+        showNotice('↩️ คืนค่าร้านเดิมเรียบร้อยแล้ว');
+      });
+
+      document.getElementById('swapShareBtn').addEventListener('click', async () => {
+        const all = loadSaved();
+        const baseUrl = window.location.origin + window.location.pathname;
+        const shareUrl = Object.keys(all).length ? baseUrl + '#swap=' + encodePayload(all) : baseUrl;
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          showNotice('📤 คัดลอกลิงก์อัปเดตแล้ว! ส่งใน LINE ให้น้องแพรวเปิดได้เลย');
+        } catch (err) {
+          prompt('คัดลอกลิงก์นี้ส่งให้น้องแพรวได้เลยครับ:', shareUrl);
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+  </script>
+  <!-- ==================== END REAL-TIME RESTAURANT SWAP FEATURE ==================== -->
+
 </body>
 </html>
