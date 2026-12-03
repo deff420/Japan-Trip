@@ -1,0 +1,3648 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>Japan Winter Trip 2026 — น้องแพรวและผัวของเค้า</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Shippori+Mincho:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Leaflet CSS for real Aerial / Satellite Route Maps -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      /* Traditional Japanese Washi & Sumi Palette (和色) */
+      --bg-washi: #F4EFE6;          /* Kinari 生成り — กระดาษวาชิครีมอุ่น */
+      --surface: #FFFDF9;           /* Shiro-neri — ขาวนวลกระดาษญี่ปุ่น */
+      --surface-soft: #EFE9DD;      /* ช่องอ่อนโทนทรายอุ่น */
+      --border: #E2D9C8;            /* เส้นขอบน้ำตาลอ่อนญี่ปุ่น */
+      --text: #1F242D;              /* Sumi 墨 — หมึกดำญี่ปุ่น */
+      --text-muted: #5F6672;
+
+      /* Japanese Traditional Zone Colors */
+      --fuji: #1E4E79;              /* Ai-iro 藍色 — ครามญี่ปุ่น */
+      --fuji-soft: #EBF2F8;
+      --gala: #257494;              /* Asagi-iro 浅葱色 — ฟ้าหิมะ */
+      --gala-soft: #EAF5F9;
+      --tokyo: #C73E3A;             /* Shu-iro 朱色 — แดงเสาโทริอิ */
+      --tokyo-soft: #FDF0EF;
+      --return: #2E6F5E;            /* Tokiwa-iro 常盤色 — เขียวสนญี่ปุ่น */
+      --return-soft: #EBF5F2;
+
+      /* Activity Category Colors (แถบสีขอบซ้ายแยกหมวดชัดเจน) */
+      --cat-eat: #C26D12;           /* กิน — สีส้มอำพัน */
+      --cat-eat-bg: #FCF1DC;
+      --cat-sight: #1E6385;         /* เที่ยว — สีฟ้าครามฟูจิ */
+      --cat-sight-bg: #E5F3F9;
+      --cat-shop: #C23B67;          /* ช็อป — สีชมพูซากุระเข้ม */
+      --cat-shop-bg: #FDEBF1;
+      --cat-transit: #4B5563;       /* เดินทาง — สีเทาครามเข้ม */
+      --cat-transit-bg: #ECEAE4;
+      --cat-hotel: #2E6F5E;         /* ที่พัก — สีเขียวสน */
+      --cat-hotel-bg: #EBF5F2;
+      --cat-event: #6B4C9A;         /* ไฟหนาว — สีม่วงเอโดะ */
+      --cat-event-bg: #F2ECFA;
+      --cat-tip: #B22D36;           /* ทิปส์ — สีแดงโทริอิ */
+      --cat-tip-bg: #FDECEC;
+
+      --sidebar-w-desktop: 176px;
+      --sidebar-w-mobile: 60px;
+
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 3px 12px rgba(45, 35, 22, 0.06);
+      --shadow-md: 0 10px 26px rgba(45, 35, 22, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Noto Sans Thai', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text);
+      line-height: 1.65;
+      padding-bottom: 84px;
+      overflow-x: hidden;
+      /* Japanese Washi Paper + Seigaiha Wave */
+      background-color: var(--bg-washi);
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='290' height='190' viewBox='0 0 290 190'%3E%3Ctext x='22' y='78' transform='rotate(-15 22 78)' font-family='-apple-system,BlinkMacSystemFont,Thonburi,sans-serif' font-size='16' font-weight='700' fill='%239F4A63' opacity='0.24'%3E%E0%B8%9E%E0%B8%B5%E0%B9%88%E0%B8%A3%E0%B8%B1%E0%B8%81%E0%B9%81%E0%B8%9E%E0%B8%A3%E0%B8%A7%E0%B8%99%E0%B8%B0%20%E2%99%A1%3C/text%3E%3Ctext x='145' y='165' transform='rotate(-15 145 165)' font-family='-apple-system,BlinkMacSystemFont,Thonburi,sans-serif' font-size='14.5' font-weight='600' fill='%239F4A63' opacity='0.19'%3E%E0%B8%9E%E0%B8%B5%E0%B9%88%E0%B8%A3%E0%B8%B1%E0%B8%81%E0%B9%81%E0%B8%9E%E0%B8%A3%E0%B8%A7%E0%B8%99%E0%B8%B0%3C/text%3E%3C/svg%3E"),
+        radial-gradient(ellipse at top center, rgba(255, 252, 245, 0.72) 0%, rgba(244, 239, 230, 0.45) 60%, rgba(235, 226, 210, 0.35) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cg fill='none' stroke='%23B8A88A' stroke-width='0.9' opacity='0.26'%3E%3Cpath d='M0 40a20 20 0 0 1 40 0M40 40a20 20 0 0 1 40 0M20 40a20 20 0 0 1 40 0M-20 40a20 20 0 0 1 40 0M60 40a20 20 0 0 1 40 0'/%3E%3Cpath d='M8 40a12 12 0 0 1 24 0M48 40a12 12 0 0 1 24 0M28 40a12 12 0 0 1 24 0M-12 40a12 12 0 0 1 24 0M68 40a12 12 0 0 1 24 0'/%3E%3Cpath d='M0 20a20 20 0 0 1 40 0M40 20a20 20 0 0 1 40 0M20 20a20 20 0 0 1 40 0M-20 20a20 20 0 0 1 40 0M60 20a20 20 0 0 1 40 0'/%3E%3Cpath d='M8 20a12 12 0 0 1 24 0M48 20a12 12 0 0 1 24 0M28 20a12 12 0 0 1 24 0M-12 20a12 12 0 0 1 24 0M68 20a12 12 0 0 1 24 0'/%3E%3C/g%3E%3C/svg%3E");
+      background-attachment: fixed;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* ==================== LEFT VERTICAL SIDEBAR (แบบ A: แถบแนวตั้งซ้ายมือ) ==================== */
+    .side-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w-desktop);
+      background: rgba(255, 253, 249, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-right: 1px solid var(--border);
+      box-shadow: 2px 0 16px rgba(45, 35, 22, 0.06);
+      z-index: 700;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 10px calc(14px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .side-nav::-webkit-scrollbar { display: none; }
+
+    .side-nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px 12px;
+      margin-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: #1B365D;
+      letter-spacing: 0.02em;
+    }
+
+    .side-nav-brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #C73E3A;
+      flex-shrink: 0;
+    }
+
+    .tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      line-height: 1.25;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-soft);
+      border-color: var(--border);
+    }
+
+    .tab-btn:active {
+      transform: scale(0.97);
+    }
+
+    .tab-ico {
+      font-size: 16px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .tab-label-full {
+      display: block;
+    }
+
+    .tab-label-short {
+      display: none;
+    }
+
+    .tab-btn.active {
+      background: #1B365D;
+      color: #FFFFFF;
+      border-color: #1B365D;
+      box-shadow: 0 3px 10px rgba(27, 54, 93, 0.22);
+    }
+
+    .tab-btn.active[data-zone="fuji"] { background: var(--fuji); border-color: var(--fuji); }
+    .tab-btn.active[data-zone="gala"] { background: var(--gala); border-color: var(--gala); }
+    .tab-btn.active[data-zone="tokyo"] { background: var(--tokyo); border-color: var(--tokyo); }
+    .tab-btn.active[data-zone="return"] { background: var(--return); border-color: var(--return); }
+    .tab-btn.active[data-zone="food"] { background: var(--cat-eat); border-color: var(--cat-eat); }
+    .tab-btn.active[data-zone="event"] { background: var(--cat-event); border-color: var(--cat-event); }
+
+    /* Main Content Wrapper offset by left vertical sidebar */
+    .app-shell {
+      margin-left: var(--sidebar-w-desktop);
+      min-width: 0;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* Mobile iPhone Slim Sidebar (แบบ A: ติดขอบซ้ายตลอดเวลา ~60px) */
+    @media (max-width: 767px) {
+      .side-nav {
+        width: var(--sidebar-w-mobile);
+        padding: 10px 4px calc(12px + env(safe-area-inset-bottom));
+      }
+
+      .side-nav-brand {
+        justify-content: center;
+        padding: 4px 2px 9px;
+        margin-bottom: 6px;
+        font-size: 10px;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .side-nav-brand-text {
+        display: none;
+      }
+
+      .side-nav-brand::after {
+        content: "JP26";
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 9.5px;
+        font-weight: 800;
+        color: #1B365D;
+        letter-spacing: 0.04em;
+      }
+
+      .tabs {
+        gap: 5px;
+      }
+
+      .tab-btn {
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 7px 2px;
+        gap: 3px;
+        border-radius: 10px;
+        text-align: center;
+      }
+
+      .tab-ico {
+        font-size: 17px;
+      }
+
+      .tab-label-full {
+        display: none;
+      }
+
+      .tab-label-short {
+        display: block;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -0.01em;
+      }
+
+      .app-shell {
+        margin-left: var(--sidebar-w-mobile);
+      }
+
+      .container {
+        padding: 0 11px;
+      }
+    }
+
+    /* ==================== JAPANESE HERO HEADER ==================== */
+    .hero {
+      position: relative;
+      background: linear-gradient(160deg, #162E4D 0%, #1F4168 55%, #27537A 100%);
+      color: #FFFDF9;
+      border-bottom: 4px solid #C73E3A;
+      padding: 24px 0 22px;
+      overflow: hidden;
+    }
+
+    /* Subtle Ukiyo-e Mt. Fuji + Rising Sun watermark inside Hero */
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 260' preserveAspectRatio='xMaxYMax slice'%3E%3Ccircle cx='760' cy='72' r='44' fill='%23C73E3A' opacity='0.28'/%3E%3Cpath d='M480 260 L665 110 L710 110 L890 260 Z' fill='%23FFFFFF' opacity='0.07'/%3E%3Cpath d='M665 110 L626 142 L650 137 L672 150 L692 136 L716 146 L746 139 L710 110 Z' fill='%23FFFFFF' opacity='0.14'/%3E%3Cpath d='M0 245 Q150 220 300 245 T600 245 T900 245 L900 260 L0 260 Z' fill='%23FFFFFF' opacity='0.06'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right bottom;
+      background-size: cover;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    /* ข้อ 1: มุมบนซ้ายสุด (ปรับเป็นป้ายข้อความเรียบ ไม่เหมือนปุ่ม) */
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #FDE68A;
+    }
+
+    /* Traditional Red Hanko Stamp */
+    .hanko-stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border: 2.2px solid #E25B55;
+      border-radius: 8px;
+      color: #FCA5A5;
+      background: rgba(199, 62, 58, 0.18);
+      font-family: 'Shippori Mincho', serif;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+      transform: rotate(-4deg);
+      user-select: none;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .hanko-stamp.love-unlocked {
+      background: rgba(244, 63, 94, 0.35);
+      border-color: #FDA4AF;
+      color: #FFF1F2;
+      transform: rotate(4deg) scale(1.06);
+      box-shadow: 0 0 14px rgba(251, 113, 133, 0.5);
+    }
+
+    .hero h1 {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif;
+      font-size: clamp(22px, 4.4vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: #FFFFFF;
+    }
+
+    .hero-jp-title {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 13px;
+      color: rgba(255, 253, 249, 0.78);
+      letter-spacing: 0.14em;
+      margin-top: 3px;
+    }
+
+    .hero-sub {
+      color: rgba(255, 253, 249, 0.88);
+      font-size: 14px;
+      margin-top: 6px;
+    }
+
+    /* ข้อ 3: ปรับกรอบข้อมูลทริปให้ดูเป็นตารางข้อมูลเรียบหรู ไม่เหมือนปุ่มกด */
+    .hero-info-panel {
+      margin-top: 15px;
+      padding: 12px 14px;
+      border-left: 3px solid #FDE68A;
+      background: rgba(15, 29, 48, 0.34);
+      border-radius: 0 10px 10px 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px 18px;
+    }
+
+    .hero-info-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 12.8px;
+      color: rgba(255, 253, 249, 0.94);
+      line-height: 1.45;
+    }
+
+    .hero-info-label {
+      color: #FDE68A;
+      font-weight: 600;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+
+    .hero-info-val {
+      font-weight: 400;
+      color: #FFFDF9;
+    }
+
+    /* คำอธิบายสีแถบกิจกรรม (ข้อ 6) */
+    .color-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      margin-top: 14px;
+      padding-top: 11px;
+      border-top: 1px dashed rgba(255, 253, 249, 0.24);
+    }
+
+    .legend-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: rgba(255, 253, 249, 0.72);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.8px;
+      color: rgba(255, 253, 249, 0.9);
+    }
+
+    .legend-bar {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+    }
+
+    /* Flight Status Banner Card */
+    .flight-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .flight-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .flight-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: var(--fuji);
+    }
+
+    .flight-card.return-flight::before { background: var(--return); }
+
+    .flight-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .flight-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .status-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .status-ok { background: var(--return-soft); color: var(--return); }
+    .status-warn { background: var(--cat-eat-bg); color: #9A580B; }
+
+    .flight-route {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .airport-code {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 21px;
+      font-weight: 800;
+      color: #1B2430;
+      line-height: 1.1;
+    }
+
+    .airport-time {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .flight-arrow {
+      flex: 1;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      border-bottom: 1.5px dashed #CBBFA9;
+      padding-bottom: 3px;
+    }
+
+    .flight-note {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      margin-top: 8px;
+    }
+
+    .flight-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .mini-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--fuji);
+      background: var(--fuji-soft);
+      padding: 5px 10px;
+      border-radius: 8px;
+      transition: opacity 0.15s;
+    }
+
+    .mini-link:hover { opacity: 0.85; }
+
+    .alert-box {
+      margin-top: 12px;
+      background: #FDF2F2;
+      border: 1px solid #F5C7C7;
+      border-left: 4px solid var(--tokyo);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #7F1D1D;
+    }
+
+    .alert-box strong { color: #991B1B; }
+
+    /* Section Headings */
+    .day-section { margin-top: 26px; }
+
+    .day-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      color: #FFFFFF;
+      box-shadow: var(--shadow);
+    }
+
+    .day-header.zone-fuji { background: linear-gradient(135deg, #163B61, #1E4E79); }
+    .day-header.zone-gala { background: linear-gradient(135deg, #1C5D7A, #257494); }
+    .day-header.zone-tokyo { background: linear-gradient(135deg, #A9302C, #C73E3A); }
+    .day-header.zone-return { background: linear-gradient(135deg, #215749, #2E6F5E); }
+    .day-header.zone-mix { background: linear-gradient(135deg, #1E4E79 0%, #C73E3A 100%); }
+    .day-header.zone-food { background: linear-gradient(135deg, #9B5A0E, #C26D12); }
+    .day-header.zone-event { background: linear-gradient(135deg, #543A7E, #6B4C9A); }
+    .day-header.zone-guide { background: linear-gradient(135deg, #333C4A, #4B5563); }
+
+    .day-title { font-size: 17.5px; font-weight: 700; line-height: 1.3; }
+    .day-subtitle { font-size: 12.5px; opacity: 0.92; margin-top: 2px; }
+    .day-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 8px;
+      backdrop-filter: blur(4px);
+    }
+
+    /* ==================== AERIAL ROUTE MAP CARD ==================== */
+    .route-map-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .route-map-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 11px 14px;
+      background: #F9F5ED;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .route-map-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .route-map-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1F242D;
+    }
+
+    .route-stats {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .route-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .gmaps-route-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.8px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #1B365D;
+      color: #FFFFFF;
+      transition: background 0.15s;
+    }
+
+    .gmaps-route-btn:hover { background: #2A4D7C; }
+
+    .toggle-map-btn {
+      font-family: inherit;
+      font-size: 11.8px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .toggle-map-btn:hover { color: #1F242D; border-color: #C5B9A5; }
+
+    .route-map-body {
+      padding: 10px 10px 8px;
+      background: var(--surface);
+    }
+
+    .route-map-body.collapsed { display: none; }
+
+    .map-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .zoom-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .zoom-pill {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .zoom-pill:hover { background: #E5DEC9; }
+    .zoom-pill.active {
+      background: #1B365D;
+      color: #FFFFFF;
+      border-color: #1B365D;
+    }
+
+    .layer-toggle-btn {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--fuji);
+      border: 1px solid #C5D5E4;
+      cursor: pointer;
+    }
+
+    .layer-toggle-btn:hover { background: var(--fuji-soft); }
+
+    .aerial-map {
+      width: 100%;
+      height: 350px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #1A2B3C;
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (max-width: 600px) {
+      .aerial-map { height: 270px; }
+    }
+
+    /* ==================== ROCK-SOLID NON-JITTERING MAP PINS ==================== */
+    .leaflet-marker-icon.jp-pin-icon {
+      background: transparent !important;
+      border: none !important;
+    }
+
+    .pin-hit-box {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .pin-visual {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2.5px solid #FFFFFF;
+      color: #FFFFFF;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      transition: box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    .pin-hit-box:hover .pin-visual {
+      box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.55), 0 4px 14px rgba(0, 0, 0, 0.55);
+      filter: brightness(1.12);
+    }
+
+    /* Heart Marker */
+    .secret-heart-pin {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(244, 63, 94, 0.9);
+      border: 2px solid #FFF1F2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.65);
+      animation: softPulse 2.4s infinite ease-in-out;
+      cursor: pointer;
+    }
+
+    @keyframes softPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.14); }
+    }
+
+    .leaflet-tooltip.jp-map-label {
+      background: rgba(15, 23, 42, 0.86);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .leaflet-tooltip.jp-map-label::before {
+      border-top-color: rgba(15, 23, 42, 0.86);
+      border-bottom-color: rgba(15, 23, 42, 0.86);
+      border-left-color: rgba(15, 23, 42, 0.86);
+      border-right-color: rgba(15, 23, 42, 0.86);
+    }
+
+    .map-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 4px 2px;
+      font-size: 11.8px;
+      color: var(--text-muted);
+    }
+
+    .map-legend-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .leg-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #475569;
+    }
+
+    .leg-swatch {
+      width: 16px;
+      height: 3.5px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .leg-swatch.dashed {
+      background: none !important;
+      border-top: 2.5px dashed currentColor;
+      height: 0;
+    }
+
+    .offline-fallback {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      padding: 20px;
+      text-align: center;
+      color: #E2E8F0;
+      font-size: 13px;
+      background: radial-gradient(circle at center, #243B55 0%, #141E30 100%);
+    }
+
+    /* ==================== TIMELINE CARDS WITH LABELED LEFT CATEGORY STRIP (ข้อ 6) ==================== */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      transition: transform 0.18s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      scroll-margin-top: 20px;
+      display: flex;
+      overflow: hidden;
+      min-height: 98px;
+    }
+
+    .card:hover { box-shadow: var(--shadow-md); }
+
+    .card.card-highlight {
+      box-shadow: 0 0 0 3px rgba(199, 62, 58, 0.42), 0 10px 26px rgba(45, 35, 22, 0.14);
+      transform: translateY(-2px);
+    }
+
+    /* แถบสีขอบซ้ายพร้อมข้อความระบุหมวดกิจกรรม (กิน / เที่ยว / ช็อป / เดินทาง / ที่พัก / ไฟหนาว / ทิปส์) */
+    .card-cat-rail {
+      width: 30px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      user-select: none;
+    }
+
+    .cat-rail-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transform: rotate(-90deg);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: 0.05em;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    }
+
+    .card-cat-rail.cat-eat { background: var(--cat-eat); }
+    .card-cat-rail.cat-sight { background: var(--cat-sight); }
+    .card-cat-rail.cat-shop { background: var(--cat-shop); }
+    .card-cat-rail.cat-transit { background: var(--cat-transit); }
+    .card-cat-rail.cat-hotel { background: var(--cat-hotel); }
+    .card-cat-rail.cat-event { background: var(--cat-event); }
+    .card-cat-rail.cat-tip { background: var(--cat-tip); }
+
+    .card-body {
+      flex: 1;
+      min-width: 0;
+      padding: 14px 16px;
+    }
+
+    @media (max-width: 520px) {
+      .card-cat-rail { width: 26px; }
+      .cat-rail-text { font-size: 10.8px; }
+      .card-body { padding: 12px 13px; }
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .pin-num-badge {
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: #1B365D;
+      flex-shrink: 0;
+    }
+
+    .pin-fuji { background: var(--fuji); }
+    .pin-gala { background: var(--gala); }
+    .pin-tokyo { background: var(--tokyo); }
+    .pin-return { background: var(--return); }
+    .pin-food { background: var(--cat-eat); }
+    .pin-shop { background: var(--cat-shop); }
+    .pin-event { background: var(--cat-event); }
+
+    .time-tag {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1F242D;
+      background: var(--surface-soft);
+      padding: 2px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .badges {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .b-food { background: var(--cat-eat-bg); color: #9A580B; }
+    .b-spot { background: var(--cat-sight-bg); color: #165270; }
+    .b-shop { background: var(--cat-shop-bg); color: #9E234B; }
+    .b-transit { background: var(--cat-transit-bg); color: #374151; }
+    .b-tip { background: var(--cat-tip-bg); color: #991B1B; }
+    .b-event { background: var(--cat-event-bg); color: #583B84; }
+    .b-hotel { background: var(--cat-hotel-bg); color: #215749; }
+
+    .card-title { font-size: 15.8px; font-weight: 700; color: #1F242D; line-height: 1.35; }
+    .card-jp { font-size: 12px; color: var(--text-muted); font-weight: 500; margin-top: 2px; }
+    .card-desc { font-size: 13.5px; color: #363D49; margin-top: 7px; }
+    .card-desc ul { padding-left: 17px; margin-top: 6px; }
+    .card-desc li { margin-bottom: 4px; }
+
+    .tip-strip {
+      margin-top: 9px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      background: var(--cat-tip-bg);
+      color: #7F1D1D;
+    }
+
+    .tip-strip.info { background: var(--fuji-soft); color: #163B61; }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 11px;
+    }
+
+    .map-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 9px;
+      background: #1B365D;
+      color: #FFFFFF;
+      transition: background 0.15s ease;
+    }
+
+    .map-btn:hover { background: #2B4E80; }
+
+    .map-btn.secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .map-btn.secondary:hover { background: #E3DACB; }
+
+    /* Food Directory Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .food-cat-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1F242D;
+      margin: 18px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .price-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: #215749;
+      background: var(--return-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    /* Checklist Interactive */
+    .progress-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--fuji), var(--return));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .check-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .check-group h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--surface-soft);
+      cursor: pointer;
+      font-size: 13.3px;
+    }
+
+    .check-item:last-child { border-bottom: none; }
+
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--return);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-item.checked span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* ==================== PHRASE CARDS WITH JAPANESE VOICE (ข้อ 7) ==================== */
+    .phrase-cat-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--fuji);
+      margin: 14px 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .phrase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .phrase-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .phrase-card:hover {
+      border-color: var(--fuji);
+      background: #FFFDF9;
+      box-shadow: 0 4px 12px rgba(30, 78, 121, 0.1);
+    }
+
+    .phrase-card:active {
+      transform: scale(0.98);
+    }
+
+    .phrase-card.speaking {
+      border-color: #C73E3A;
+      background: #FFF5F5;
+      box-shadow: 0 0 0 3px rgba(199, 62, 58, 0.22);
+    }
+
+    .phrase-head-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .phrase-th {
+      font-size: 12.2px;
+      color: var(--text-muted);
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .speak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: var(--fuji);
+      padding: 3px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .phrase-card.speaking .speak-pill {
+      background: #C73E3A;
+    }
+
+    .phrase-jp {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #1F242D;
+      line-height: 1.35;
+    }
+
+    .phrase-thai-read {
+      font-size: 13.2px;
+      font-weight: 700;
+      color: #B22D36;
+      background: rgba(255, 253, 249, 0.85);
+      border: 1px solid #EADFD0;
+      border-radius: 7px;
+      padding: 4px 8px;
+    }
+
+    .phrase-romaji {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ==================== MODAL & TOAST UI ==================== */
+    .love-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      z-index: 1200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .love-modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .love-letter-card {
+      background: #FFFDF8;
+      border: 2px solid #E8C5C5;
+      border-radius: 20px;
+      max-width: 390px;
+      width: 100%;
+      padding: 24px 22px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(25, 15, 20, 0.32);
+      position: relative;
+      transform: translateY(14px) scale(0.96);
+      transition: transform 0.28s ease;
+    }
+
+    .love-modal-backdrop.open .love-letter-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .love-stamp-big {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 12px;
+      border: 2.5px solid #C73E3A;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Shippori Mincho', serif;
+      font-size: 30px;
+      font-weight: 700;
+      color: #C73E3A;
+      background: #FFF1F2;
+      transform: rotate(-4deg);
+    }
+
+    .love-letter-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #9F1239;
+      margin-bottom: 8px;
+    }
+
+    .love-letter-body {
+      font-size: 14px;
+      color: #374151;
+      line-height: 1.75;
+      margin-bottom: 16px;
+    }
+
+    .love-letter-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .love-voice-btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #E11D48, #BE123C);
+      color: #FFFFFF;
+      cursor: pointer;
+    }
+
+    .love-close-btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    /* Falling Hearts & Snowflakes particle layer */
+    .love-particle {
+      position: fixed;
+      top: -30px;
+      z-index: 1250;
+      pointer-events: none;
+      font-size: 18px;
+      animation: fallLove linear forwards;
+    }
+
+    @keyframes fallLove {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0.95; }
+      100% { transform: translateY(105vh) rotate(260deg); opacity: 0; }
+    }
+
+    /* Footer Note */
+    .secret-footer-love {
+      margin: 14px auto 0;
+      max-width: 520px;
+      background: linear-gradient(135deg, #FFF1F2, #FFFDF9);
+      border: 1px solid #FECDD3;
+      border-radius: 14px;
+      padding: 13px 16px;
+      color: #9F1239;
+      font-size: 13.5px;
+      box-shadow: var(--shadow);
+      display: none;
+      animation: fadeUp 0.35s ease;
+    }
+
+    .secret-footer-love.revealed {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .secret-pd-trigger {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: #A89A86;
+      cursor: pointer;
+      padding: 3px 8px;
+      border-radius: 6px;
+      transition: color 0.2s, background 0.2s;
+      user-select: none;
+    }
+
+    .secret-pd-trigger:hover {
+      color: #C23B67;
+      background: rgba(194, 59, 103, 0.08);
+    }
+
+    /* Toast feedback for TTS */
+    .tts-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(27, 54, 93, 0.95);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      z-index: 1300;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 85vw;
+      text-align: center;
+    }
+
+    .tts-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer {
+      margin-top: 38px;
+      text-align: center;
+      font-size: 12.2px;
+      color: var(--text-muted);
+      padding: 18px 0 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .fab-top {
+      position: fixed;
+      right: 14px;
+      bottom: 18px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #1B365D;
+      color: #FFFFFF;
+      border: 2px solid #FFFDF9;
+      font-size: 17px;
+      box-shadow: 0 6px 18px rgba(27, 54, 93, 0.32);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 650;
+    }
+
+    @media print {
+      .side-nav, .fab-top, .map-btn, .gmaps-route-btn, .toggle-map-btn, .map-toolbar { display: none !important; }
+      .app-shell { margin-left: 0 !important; }
+      .hidden { display: block !important; }
+      body { background: #FFFFFF; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== LEFT VERTICAL SIDEBAR (ข้อ 4 — แบบ A ติดซ้ายมือตลอด) ==================== -->
+  <aside class="side-nav" aria-label="เมนูหลักแผนเที่ยว">
+    <div class="side-nav-brand">
+      <span class="side-nav-brand-dot"></span>
+      <span class="side-nav-brand-text">🇯🇵 แผนเที่ยวญี่ปุ่น</span>
+    </div>
+    <div class="tabs" id="navTabs">
+      <button class="tab-btn active" data-filter="all">
+        <span class="tab-ico">🗓️</span>
+        <span class="tab-label-full">แผนรวมทั้งหมด</span>
+        <span class="tab-label-short">รวม</span>
+      </button>
+      <button class="tab-btn" data-filter="day1" data-zone="fuji">
+        <span class="tab-ico">🗻</span>
+        <span class="tab-label-full">Day 0–1 (11–12)</span>
+        <span class="tab-label-short">D0-1</span>
+      </button>
+      <button class="tab-btn" data-filter="day2" data-zone="tokyo">
+        <span class="tab-ico">⛩️</span>
+        <span class="tab-label-full">Day 2 (13 ธ.ค.)</span>
+        <span class="tab-label-short">D2</span>
+      </button>
+      <button class="tab-btn" data-filter="day3" data-zone="gala">
+        <span class="tab-ico">❄️</span>
+        <span class="tab-label-full">Day 3 (14 ธ.ค.)</span>
+        <span class="tab-label-short">D3</span>
+      </button>
+      <button class="tab-btn" data-filter="day4" data-zone="tokyo">
+        <span class="tab-ico">🍣</span>
+        <span class="tab-label-full">Day 4 (15 ธ.ค.)</span>
+        <span class="tab-label-short">D4</span>
+      </button>
+      <button class="tab-btn" data-filter="day5" data-zone="return">
+        <span class="tab-ico">✈️</span>
+        <span class="tab-label-full">Day 5 (16 ธ.ค.)</span>
+        <span class="tab-label-short">D5</span>
+      </button>
+      <button class="tab-btn" data-filter="food" data-zone="food">
+        <span class="tab-ico">🥩</span>
+        <span class="tab-label-full">ลายแทงร้านเด็ด</span>
+        <span class="tab-label-short">ร้าน</span>
+      </button>
+      <button class="tab-btn" data-filter="events" data-zone="event">
+        <span class="tab-ico">🎄</span>
+        <span class="tab-label-full">อีเวนท์ไฟหนาว</span>
+        <span class="tab-label-short">ไฟ</span>
+      </button>
+      <button class="tab-btn" data-filter="guide">
+        <span class="tab-ico">🗣️</span>
+        <span class="tab-label-full">คู่มือ &amp; พูดญี่ปุ่น</span>
+        <span class="tab-label-short">คู่มือ</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN APP CONTENT ==================== -->
+  <div class="app-shell">
+    <!-- HERO HEADER -->
+    <header class="hero">
+      <div class="container hero-inner">
+        <div class="hero-top-row">
+          
+          <div class="hero-kicker">🇯🇵 First Japan Trip • น้องแพรวและผัวของเค้า</div>
+          
+          <div class="hanko-stamp" id="hankoStamp" title="旅 (Tabi) — การเดินทาง">旅</div>
+        </div>
+        <h1>JAPAN WINTER TRIP 2026</h1>
+        <div class="hero-jp-title">冬の日本旅 • 富士山・ガーラ湯沢・東京</div>
+        <p class="hero-sub">ขับรถทวนเข็มรอบภูเขาไฟฟูจิ • ตะลุยหิมะ GALA Yuzawa • ตะลุยกินโตเกียว &amp; ไฟคริสต์มาส</p>
+
+        
+        <div class="hero-info-panel" aria-label="ข้อมูลสรุปทริป">
+          <div class="hero-info-item">
+            <span class="hero-info-label">📅 วันเดินทาง:</span>
+            <span class="hero-info-val">11 – 16 ธ.ค. 2026</span>
+          </div>
+          <div class="hero-info-item">
+            <span class="hero-info-label">✈️ สายการบิน:</span>
+            <span class="hero-info-val">Thai AirAsia X (DMK ⇄ NRT)</span>
+          </div>
+          <div class="hero-info-item">
+            <span class="hero-info-label">🏨 ที่พัก:</span>
+            <span class="hero-info-val">Hotel Nishimura (คืน 12) • Keio Presso Inn Shinjuku (คืน 13–15)</span>
+          </div>
+          
+          <div class="hero-info-item">
+            <span class="hero-info-label">🚆 พาสเดินทาง:</span>
+            <span class="hero-info-val">JR Tokyo Wide Pass (เปิดใช้ 14 – 16 ธ.ค.)</span>
+          </div>
+        </div>
+
+        <!-- คำอธิบายแถบสีแยกหมวดกิจกรรม (ข้อ 6) -->
+        <div class="color-legend">
+          <span class="legend-title">สีแถบซ้ายของการ์ด:</span>
+          <span class="legend-item"><span class="legend-bar" style="background:var(--cat-eat)"></span>กิน</span>
+          <span class="legend-item"><span class="legend-bar" style="background:var(--cat-sight)"></span>เที่ยว</span>
+          <span class="legend-item"><span class="legend-bar" style="background:var(--cat-shop)"></span>ช็อป</span>
+          <span class="legend-item"><span class="legend-bar" style="background:var(--cat-transit)"></span>เดินทาง</span>
+          <span class="legend-item"><span class="legend-bar" style="background:var(--cat-hotel)"></span>ที่พัก</span>
+          <span class="legend-item"><span class="legend-bar" style="background:var(--cat-event)"></span>ไฟหนาว</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+
+      <!-- FLIGHT TRACKER -->
+      <section id="flightSection">
+        <div class="flight-grid">
+          <div class="flight-card">
+            <div class="flight-header">
+              <span class="flight-label">ขาไป • ศุกร์ 11 – เสาร์ 12 ธ.ค.</span>
+              <span class="status-chip status-ok">Thai AirAsia X</span>
+            </div>
+            <div class="flight-route">
+              <div>
+                <div class="airport-code">DMK</div>
+                <div class="airport-time">23:00 น. (11 ธ.ค.)</div>
+              </div>
+              <div class="flight-arrow">✈️ ~6 ชม. ➔</div>
+              <div style="text-align:right">
+                <div class="airport-code">NRT</div>
+                <div class="airport-time">08:00 น. (T2 • 12 ธ.ค.)</div>
+              </div>
+            </div>
+            <div class="flight-note">
+              เผื่อเวลา 3 ชม. ก่อนขึ้นรถบัสรอบ <strong>11:00 น.</strong> ไปคาวากูจิโกะ (กรณีดีเลย์ ดู Plan B ในการ์ด Day 1)
+            </div>
+            <div class="flight-actions">
+              <a class="mini-link" href="https://www.google.com/search?q=XJ600+flight+status" target="_blank" rel="noopener">🔎 เช็กสถานะ XJ600</a>
+              <a class="mini-link" href="https://www.flightradar24.com/data/flights/xj600" target="_blank" rel="noopener">📡 Flightradar24</a>
+            </div>
+          </div>
+
+          <div class="flight-card return-flight">
+            <div class="flight-header">
+              <span class="flight-label">ขากลับ • พุธ 16 ธ.ค.</span>
+              <span class="status-chip status-warn">รอยืนยันเวลาใหม่</span>
+            </div>
+            <div class="flight-route">
+              <div>
+                <div class="airport-code">NRT</div>
+                <div class="airport-time">~11:10 น. (T2)</div>
+              </div>
+              <div class="flight-arrow">✈️ ~7 ชม. ➔</div>
+              <div style="text-align:right">
+                <div class="airport-code">DMK</div>
+                <div class="airport-time">~16:15 น.</div>
+              </div>
+            </div>
+            <div class="flight-note">
+              💡 <strong>ทริคสายการบินเลื่อนไฟลต์:</strong> อย่าเพิ่งกดตกลงจนกว่าจะเช็กว่าขอเปลี่ยนเป็นรอบค่ำ <strong>XJ607 (19:45–20:30 น.)</strong> ฟรีได้หรือไม่ และวันนี้ยังใช้ <strong>JR Pass นั่ง N'EX ไปนาริตะฟรี!</strong>
+            </div>
+            <div class="flight-actions">
+              <a class="mini-link" href="https://www.google.com/search?q=XJ603+flight+status" target="_blank" rel="noopener">🔎 เช็กสถานะ XJ603</a>
+              <a class="mini-link" href="https://www.google.com/search?q=XJ607+flight+status" target="_blank" rel="noopener">🌙 เช็กรอบค่ำ XJ607</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert-box">
+          <strong>📢 แจ้งเตือนสำคัญ (ธ.ค. 2026):</strong> ตารางบินฤดูหนาวของ Thai AirAsia X (25 ต.ค. 2026 – 27 มี.ค. 2027) มีการปรับเวลาหลายเที่ยวบิน แนะนำเช็กแอป <strong>AirAsia MOVE</strong> และอีเมลทุก 2–3 วันก่อนเดินทาง
+        </div>
+      </section>
+
+      <!-- ==================== DAY 0 & DAY 1 ==================== -->
+      <section class="day-section view-block" data-section="day1">
+        <div class="day-header zone-fuji">
+          <div>
+            <div class="day-title">Day 0 – Day 1 • ศุกร์ 11 – เสาร์ 12 ธ.ค. 2026</div>
+            <div class="day-subtitle">บินสู่นาริตะ ➔ บัสไปคาวากูจิโกะ ➔ ขับรถทวนเข็มนาฬิการอบภูเขาไฟฟูจิ</div>
+          </div>
+          <span class="day-badge">Zone 1: Fuji Road Trip</span>
+        </div>
+
+        <!-- DAY 1 AERIAL MAP -->
+        <div class="route-map-card">
+          <div class="route-map-head">
+            <div class="route-map-title-wrap">
+              <span class="route-map-title">🛰️ ภาพถ่ายทางอากาศ Day 1: นาริตะ ➔ ขับทวนเข็มรอบฟูจิ</span>
+              <span class="route-stats">🚌 ~180 กม. + 🚗 ~135 กม.</span>
+            </div>
+            <div class="route-head-actions">
+              <a class="gmaps-route-btn" href="https://www.google.com/maps/dir/Kawaguchiko+Station/Tatego-Hama+Beach+Lake+Shoji/Lake+Motosu+1000+yen+viewpoint/Uruoitei+Fujinomiya/MaxValu+Gotemba/Hotel+Nishimura+Yamanakako" target="_blank" rel="noopener">📍 เปิดรูทใน Google Maps</a>
+              <button class="toggle-map-btn" type="button" data-toggle-map>ซ่อนแผนที่</button>
+            </div>
+          </div>
+          <div class="route-map-body">
+            <div class="map-toolbar">
+              <div class="zoom-pills" data-zoom-group="map-day1">
+                <button class="zoom-pill active" type="button" data-zoom="all">🌏 ภาพรวมทั้งหมด</button>
+                <button class="zoom-pill" type="button" data-zoom="fujiLoop">🗻 ซูมลูปขับรถรอบฟูจิ</button>
+              </div>
+              <button class="layer-toggle-btn" type="button" data-layer-toggle="map-day1">🗺️ สลับแผนที่ถนน</button>
+            </div>
+            <div id="map-day1" class="aerial-map" aria-label="แผนที่ภาพถ่ายทางอากาศ Day 1"></div>
+            <div class="map-footer-bar">
+              <span class="map-hint">👆 กดตัวเลขบนแผนที่เพื่อเลื่อนลงไปดูรายละเอียดกิจกรรมนั้นทันที</span>
+              <div class="map-legend-inline">
+                <span class="leg-line" style="color:#64748B"><span class="leg-swatch dashed" style="color:#64748B"></span>บัสนาริตะ</span>
+                <span class="leg-line"><span class="leg-swatch" style="background:#38BDF8"></span>ขับรถรอบฟูจิ</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline">
+          <article class="card" id="d1-s0">
+            <div class="card-cat-rail cat-transit"><span class="cat-rail-text">✈️ เดินทาง</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="time-tag">11 ธ.ค. • 23:00 น.</span>
+                <div class="badges"><span class="badge b-transit">✈️ ไฟลต์ขาไป</span></div>
+              </div>
+              <div class="card-title">ออกเดินทางจากสนามบินดอนเมือง (DMK ➔ NRT)</div>
+              <div class="card-desc">
+                เช็กอินล่วงหน้าอย่างน้อย 3 ชม. เตรียมเอกสาร <strong>Visit Japan Web (QR Code ตม. &amp; ศุลกากร)</strong> แคปหน้าจอเก็บไว้ในมือถือเพื่อความรวดเร็วตอนลงเครื่อง
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="d1-s1">
+            <div class="card-cat-rail cat-transit"><span class="cat-rail-text">🛬 เดินทาง</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge" style="background:#475569">1</span>
+                <span class="time-tag">12 ธ.ค. • 08:00 – 10:30</span>
+                <div class="badges">
+                  <span class="badge b-transit">🛬 สนามบิน</span>
+                  <span class="badge b-food">🍙 เสบียง</span>
+                </div>
+              </div>
+              <div class="card-title">ถึงสนามบินนาริตะ Terminal 2 &amp; ซื้อเสบียงขึ้นรถบัส</div>
+              <div class="card-jp">Narita International Airport (成田国際空港 第2ターミナル)</div>
+              <div class="card-desc">
+                ผ่าน ตม. รับกระเป๋า เปิดใช้งาน eSIM / รับ Pocket Wi-Fi แวะ <strong>7-Eleven หรือ Lawson</strong> ซื้อข้าวปั้น (Onigiri) แซนด์วิชไข่ หรือเบนโตะ (Ekiben) กินบนรถบัส เพราะรถวิ่งยาวเกือบ 4 ชม.
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Narita+Airport+Terminal+2+Bus+Stop" target="_blank" rel="noopener">📍 จุดขึ้นบัส Narita T2</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="d1-s2">
+            <div class="card-cat-rail cat-transit"><span class="cat-rail-text">🚌 เดินทาง</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="time-tag">11:00 – 14:40</span>
+                <div class="badges">
+                  <span class="badge b-transit">🚌 Highway Bus</span>
+                  <span class="badge b-tip">⚠️ จองล่วงหน้า</span>
+                </div>
+              </div>
+              <div class="card-title">รถบัสตรง Narita Airport ➔ สถานี Kawaguchiko</div>
+              <div class="card-jp">Kawaguchiko Station (河口湖駅)</div>
+              <div class="card-desc">
+                ใช้เวลาเดินทางประมาณ 3 ชม. 30 นาที – 4 ชม. (ขึ้นอยู่กับการจราจรช่วงผ่านโตเกียว)
+              </div>
+              <div class="tip-strip">
+                <strong>🛡️ Plan B (กรณีไฟลต์ XJ600 ดีเลย์จนตกรอบบัส 11:00 น.):</strong> นั่งรถไฟ Narita Express (N'EX) หรือ Skyliner เข้า Shinjuku แล้วต่อรถบัส Highway Bus ที่ตึก Busta Shinjuku (มีรถออกทุก 30–60 นาที) ไปคาวากูจิโกะได้ทันที
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Kawaguchiko+Station" target="_blank" rel="noopener">📍 Kawaguchiko Station</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="d1-s3">
+            <div class="card-cat-rail cat-transit"><span class="cat-rail-text">🚗 เดินทาง</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge pin-fuji">2</span>
+                <span class="time-tag">14:45 – 15:30</span>
+                <div class="badges">
+                  <span class="badge b-transit">🚗 รับรถเช่า</span>
+                  <span class="badge b-food">🍪 ของหวาน</span>
+                </div>
+              </div>
+              <div class="card-title">รับรถเช่าที่ Kawaguchiko &amp; แวะ Fujiyama Cookie</div>
+              <div class="card-desc">
+                เดินจากสถานีไปรับรถ ตรวจเช็กรอยรอบคัน ตั้งค่า GPS ภาษาอังกฤษหรือต่อ Apple CarPlay แวะซื้อคุกกี้รูปภูเขาไฟฟูจิรองท้องที่ร้าน <strong>Fujiyama Cookie</strong> หน้าสถานี
+              </div>
+              <div class="tip-strip">
+                <strong>❄️ สำคัญมาก:</strong> เช็กให้ชัวร์ว่ารถใส่ยางหน้าหนาว <strong>Studless Tires (スタッドレスタイヤ)</strong> และเตรียมเอกสาร 3 อย่าง: พาสปอร์ต + ใบขับขี่ไทย + <strong>ใบขับขี่สากล IDP 1949 (เล่มขาว)</strong>
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Fujiyama+Cookie+Kawaguchiko" target="_blank" rel="noopener">📍 Fujiyama Cookie</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="d1-s4">
+            <div class="card-cat-rail cat-sight"><span class="cat-rail-text">📸 เที่ยว</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge pin-gala">3</span>
+                <span class="time-tag">15:45 – 16:40</span>
+                <div class="badges">
+                  <span class="badge b-spot">📸 Golden Hour</span>
+                  <span class="badge b-tip">🌅 พระอาทิตย์ตก 16:32</span>
+                </div>
+              </div>
+              <div class="card-title">ขับทวนเข็มชมแสงสุดท้าย: Lake Shojiko &amp; Lake Motosuko</div>
+              <div class="card-jp">Tatego-Hama Beach (精進湖 他手合浜) • Nakanokura Pass (本栖湖)</div>
+              <div class="card-desc">
+                ขับอ้อมฝั่งตะวันตกผ่านทะเลสาบไซโกะ แวะชายหาด <strong>Tatego-Hama (ทะเลสาบโชจิโกะ)</strong> มุม "ฟูจิอุ้มลูก" และจุดชมวิวธนบัตร 1,000 เยนที่ <strong>ทะเลสาบโมโตสุโกะ</strong> เก็บแสงสีทองก่อนฟ้ามืดสนิท
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Tatego-Hama+Beach+Lake+Shoji" target="_blank" rel="noopener">📍 Lake Shojiko</a>
+                <a class="map-btn secondary" href="https://www.google.com/maps/search/?api=1&query=Lake+Motosu+1000+yen+viewpoint" target="_blank" rel="noopener">📍 Lake Motosuko</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="d1-s5">
+            <div class="card-cat-rail cat-eat"><span class="cat-rail-text">🍜 กิน</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge pin-food">4</span>
+                <span class="time-tag">17:30 – 19:00</span>
+                <div class="badges">
+                  <span class="badge b-food">🍜 มื้อเย็นร้านเด็ด</span>
+                  <span class="badge b-spot">⛩️ ศาลเจ้า</span>
+                </div>
+              </div>
+              <div class="card-title">Uruoitei (ยากิโซบะฟูจิโนะมิยะ) &amp; ศาลเจ้า Sengen Taisha</div>
+              <div class="card-jp">うるおいてい (Fujinomiya) • 富士山本宮浅間大社</div>
+              <div class="card-desc">
+                ขับลงใต้เข้าฝั่งชิซูโอกะ จัดมื้อเย็นระดับแชมป์ B-1 Grand Prix: <strong>Fujinomiya Yakisoba</strong> เส้นเหนียวนุ่มผัดบนกระทะเหล็กต่อหน้า โรยผงปลาซาร์ดีนและกากหมูหอมๆ ต่อด้วยแวะไหว้ศาลเจ้าหลักของภูเขาไฟฟูจิที่เปิดไฟสวยงามช่วงค่ำ
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Uruoitei+Fujinomiya" target="_blank" rel="noopener">📍 ร้าน Uruoitei</a>
+                <a class="map-btn secondary" href="https://www.google.com/maps/search/?api=1&query=Fujisan+Hongu+Sengen+Taisha" target="_blank" rel="noopener">📍 ศาลเจ้า Sengen Taisha</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="d1-s6">
+            <div class="card-cat-rail cat-shop"><span class="cat-rail-text">🛍️ ช็อป</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge pin-shop">5</span>
+                <span class="time-tag">19:30 – 20:30</span>
+                <div class="badges">
+                  <span class="badge b-shop">🍓 ซูเปอร์โลคอล</span>
+                  <span class="badge b-tip">⏰ Outlets ปิด 19:00</span>
+                </div>
+              </div>
+              <div class="card-title">แวะช้อปสตรอว์เบอร์รี &amp; ปลาดิบลดราคา โซน Gotemba</div>
+              <div class="card-jp">MaxValu Gotemba (マックスバリュ御殿場) หรือ Ogino</div>
+              <div class="card-desc">
+                <strong>หมายเหตุ:</strong> Gotemba Premium Outlets เดือน ธ.ค. ปิด 19:00 น. จึงแวะซูเปอร์มาร์เก็ตท้องถิ่นขนาดใหญ่แทน จัด <strong>สตรอว์เบอร์รีพันธุ์ Benihoppe</strong> ลูกโตๆ ปลาดิบ/ซูชิป้ายลดราคาช่วงค่ำ ขนม และสาเกท้องถิ่นไปกินต่อที่ห้องพัก
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=MaxValu+Gotemba" target="_blank" rel="noopener">📍 MaxValu Gotemba</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="d1-s7">
+            <div class="card-cat-rail cat-hotel"><span class="cat-rail-text">🏨 ที่พัก</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge pin-return">6</span>
+                <span class="time-tag">21:00</span>
+                <div class="badges">
+                  <span class="badge b-hotel">🏨 เช็กอินที่พัก</span>
+                  <span class="badge b-tip">❄️ ระวัง Black Ice</span>
+                </div>
+              </div>
+              <div class="card-title">เช็กอิน Hotel Nishimura (ทะเลสาบยามานากะ)</div>
+              <div class="card-jp">Hotel Nishimura (ホテル西村 • 山中湖)</div>
+              <div class="card-desc">
+                ขับขึ้นเหนืออีก ~25 นาที ถึงทะเลสาบยามานากะ พักผ่อนแช่น้ำอุ่นคลายหนาว เตรียมตัวตื่นมาชมวิวฟูจิยามเช้า
+              </div>
+              <div class="tip-strip">
+                <strong>⚠️ แจ้งโรงแรมล่วงหน้า:</strong> ที่พักแถวยามานากะมักปิดรับเช็กอินช่วง 21:00–22:00 น. หากวันจริงถึงหลัง 20:00 น. ให้ทักแชตแจ้งโรงแรมไว้ก่อนครับ และขับขี่ด้วยความระมัดระวังเนื่องจากถนนช่วงกลางคืนอุณหภูมิต่ำกว่า 0°C
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Hotel+Nishimura+Yamanakako" target="_blank" rel="noopener">📍 Hotel Nishimura</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== DAY 2 ==================== -->
+      <section class="day-section view-block" data-section="day2">
+        <div class="day-header zone-mix">
+          <div>
+            <div class="day-title">Day 2 • อาทิตย์ 13 ธ.ค. 2026</div>
+            <div class="day-subtitle">เก็บฟูจิโซนเหนือครบวง ➔ คืนรถ ➔ บัสเข้าโตเกียว (Shinjuku) • ยากินิกุ &amp; ไฟสีน้ำเงิน</div>
+          </div>
+          
+          <span class="day-badge">🚌 บัสเข้าชินจูกุ (ยังไม่เปิด JR Pass)</span>
+        </div>
+
+        <!-- DAY 2 AERIAL MAP -->
+        <div class="route-map-card">
+          <div class="route-map-head">
+            <div class="route-map-title-wrap">
+              <span class="route-map-title">🛰️ ภาพถ่ายทางอากาศ Day 2: ฟูจิโซนเหนือ ➔ บัสเข้าโตเกียว</span>
+              <span class="route-stats">🚗 ~35 กม. + 🚌 บัส ~1 ชม. 45 น.</span>
+            </div>
+            <div class="route-head-actions">
+              <a class="gmaps-route-btn" href="https://www.google.com/maps/dir/Hotel+Nishimura+Yamanakako/Hirano+Beach+Yamanakako/Oshino+Hakkai/Chureito+Pagoda/Houtou+Fudou+Higashikoiji/Kawaguchiko+Station" target="_blank" rel="noopener">📍 รูทขับรถเช้า Google Maps</a>
+              <button class="toggle-map-btn" type="button" data-toggle-map>ซ่อนแผนที่</button>
+            </div>
+          </div>
+          <div class="route-map-body">
+            <div class="map-toolbar">
+              <div class="zoom-pills" data-zoom-group="map-day2">
+                <button class="zoom-pill active" type="button" data-zoom="all">🌏 ภาพรวมทั้งวัน</button>
+                <button class="zoom-pill" type="button" data-zoom="fujiMorning">🗻 ซูมโซนฟูจิเช้า</button>
+                <button class="zoom-pill" type="button" data-zoom="tokyoEvening">🏙️ ซูมชินจูกุ-ชิบูย่า</button>
+              </div>
+              <button class="layer-toggle-btn" type="button" data-layer-toggle="map-day2">🗺️ สลับแผนที่ถนน</button>
+            </div>
+            <div id="map-day2" class="aerial-map" aria-label="แผนที่ภาพถ่ายทางอากาศ Day 2"></div>
+            <div class="map-footer-bar">
+              <span class="map-hint">👆 กดตัวเลขบนแผนที่เพื่อกระโดดไปยังการ์ดกิจกรรมนั้น</span>
+              <div class="map-legend-inline">
+                <span class="leg-line"><span class="leg-swatch" style="background:#38BDF8"></span>ขับรถเช้า</span>
+                <span class="leg-line" style="color:#10B981"><span class="leg-swatch dashed"></span>Highway Bus เข้าชินจูกุ</span>
+                <span class="leg-line"><span class="leg-swatch" style="background:#FB7185"></span>โตเกียวเย็น</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline">
+          <article class="card" id="d2-s1">
+            <div class="card-cat-rail cat-sight"><span class="cat-rail-text">📸 เที่ยว</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge pin-fuji">1</span>
+                <span class="time-tag">07:30 – 08:15</span>
+                <div class="badges"><span class="badge b-spot">📸 ฟูจิยามเช้า</span></div>
+              </div>
+              <div class="card-title">Hirano Beach (ทะเลสาบยามานากะ)</div>
+              <div class="card-jp">平野の浜 (Yamanakako Hirano Beach)</div>
+              <div class="card-desc">
+                จุดถ่ายรูปฟูจิสะท้อนผิวน้ำที่สวยที่สุดในยามเช้า ลมสงบ น้ำนิ่ง และมักมีฝูงหงส์ว่ายน้ำเป็นฉากหน้า
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Hirano+Beach+Yamanakako" target="_blank" rel="noopener">📍 Hirano Beach</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="d2-s2">
+            <div class="card-cat-rail cat-sight"><span class="cat-rail-text">💧 เที่ยว</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge pin-gala">2</span>
+                <span class="time-tag">08:30 – 09:45</span>
+                <div class="badges">
+                  <span class="badge b-spot">💧 หมู่บ้านน้ำใส</span>
+                  <span class="badge b-food">🍢 สตรีทฟู้ด</span>
+                </div>
+              </div>
+              <div class="card-title">หมู่บ้านน้ำใส Oshino Hakkai</div>
+              <div class="card-jp">忍野八海 (Oshino Hakkai)</div>
+              <div class="card-desc">
+                เดินชมบ่อน้ำแร่ใสแจ๋ว 8 บ่อจากหิมะฟูจิละลาย ชิมสตรีทฟู้ดขึ้นชื่อ: <strong>เต้าหู้สดราดซอสมิโสะหวาน, ปลาเทราต์ย่างเกลือเสียบไม้ และโมจิย่างไส้ถั่วแดงร้อนๆ</strong>
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Oshino+Hakkai" target="_blank" rel="noopener">📍 Oshino Hakkai</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="d2-s3">
+            <div class="card-cat-rail cat-sight"><span class="cat-rail-text">⛩️ เที่ยว</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge pin-tokyo">3</span>
+                <span class="time-tag">10:00 – 11:15</span>
+                <div class="badges"><span class="badge b-spot">📸 แลนด์มาร์คห้ามพลาด</span></div>
+              </div>
+              <div class="card-title">เจดีย์แดง Chureito Pagoda (Arakurayama Sengen Park)</div>
+              <div class="card-jp">新倉山浅間公園 忠霊塔</div>
+              <div class="card-desc">
+                เดินขึ้นบันได 398 ขั้น (หรือทางลาดข้างๆ) ช่วงสายแสงอาทิตย์จะส่องเข้าหน้าภูเขาไฟฟูจิเต็มๆ ไม่ย้อนแสง ได้ภาพไอคอนิกคู่เจดีย์ 5 ชั้นสีแดง
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Chureito+Pagoda+Parking" target="_blank" rel="noopener">📍 จุดจอดรถ Chureito Pagoda</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="d2-s4">
+            <div class="card-cat-rail cat-eat"><span class="cat-rail-text">🍲 กิน</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge pin-food">4</span>
+                <span class="time-tag">11:30 – 13:30</span>
+                <div class="badges">
+                  <span class="badge b-spot">📷 Lawson ฟูจิ</span>
+                  <span class="badge b-food">🍲 อุด้งโฮโต</span>
+                  <span class="badge b-transit">⛽ คืนรถเช่า</span>
+                </div>
+              </div>
+              <div class="card-title">Lawson Kawaguchiko ➔ มื้อเที่ยง Houtou Fudou ➔ คืนรถเช่า</div>
+              <div class="card-jp">ほうとう不動 東恋路店 (Houtou Fudou Higashikoiji)</div>
+              <div class="card-desc">
+                แวะถ่ายรูปมุมฮิต Lawson หน้าสถานี ➔ กินเมนูเด็ดประจำถิ่น <strong>Houtou (โฮโต)</strong> เส้นอุด้งแบนต้มซุปมิโสะฟักทองในหม้อเหล็กใบใหญ่ อาคารโดมก้อนเมฆสีขาวสุดเก๋ ➔ <strong>เติมน้ำมันเต็มถัง (เก็บใบเสร็จ)</strong> แล้วนำรถไปคืนที่ศูนย์เช่า
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Houtou+Fudou+Higashikoiji" target="_blank" rel="noopener">📍 Houtou Fudou</a>
+                <a class="map-btn secondary" href="https://www.google.com/maps/search/?api=1&query=Lawson+Kawaguchiko+Station" target="_blank" rel="noopener">📍 Lawson Kawaguchiko</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="d2-s5">
+            <div class="card-cat-rail cat-hotel"><span class="cat-rail-text">🏨 ที่พัก</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge pin-return">5</span>
+                <span class="time-tag">14:00 – 16:30</span>
+                <div class="badges">
+                  <span class="badge b-transit">🚌 Highway Bus (~¥2,200)</span>
+                  <span class="badge b-hotel">🏨 เช็กอินโตเกียว</span>
+                </div>
+              </div>
+              <div class="card-title">Highway Bus เข้า Shinjuku &amp; เช็กอิน Keio Presso Inn Shinjuku</div>
+              <div class="card-jp">京王プレッソイン新宿 (Keio Presso Inn Shinjuku)</div>
+              <div class="card-desc">
+                นั่งรถ <strong>Highway Bus</strong> จากสถานี Kawaguchiko ตรงเข้าตึก <strong>Busta Shinjuku</strong> (~1 ชม. 45 นาที – 2 ชม., ค่าตั๋ว ~2,200 เยน/คน — แนะนำจองรอบรถล่วงหน้า หรือซื้อตั๋วรถไฟแยก) จากนั้นเดินไปเช็กอินเก็บกระเป๋าที่โรงแรม (เดินจากทางออกทิศใต้ประมาณ 9–10 นาที)
+              </div>
+              <div class="tip-strip info">
+                <strong>🚆 ทริคความคุ้ม JR Tokyo Wide Pass:</strong> เก็บพาสไว้เปิดใช้ <strong>14–16 ธ.ค.</strong> แทนวันนี้ เพราะจะได้นั่งชินคันเซ็นไป-กลับ GALA Yuzawa + รถไฟเที่ยวในโตเกียว + <strong>Narita Express (N'EX) วันกลับฟรี</strong> ครบทั้ง 3 วันคุ้มสุดๆ!
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Keio+Presso+Inn+Shinjuku" target="_blank" rel="noopener">📍 Keio Presso Inn Shinjuku</a>
+                <a class="map-btn secondary" href="https://www.google.com/maps/search/?api=1&query=Busta+Shinjuku" target="_blank" rel="noopener">📍 จุดลงรถ Busta Shinjuku</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="d2-s6">
+            <div class="card-cat-rail cat-event"><span class="cat-rail-text">✨ ไฟหนาว</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge pin-event">6</span>
+                <span class="time-tag">17:30 – 19:30</span>
+                <div class="badges">
+                  <span class="badge b-event">💙 ไฟประดับ Blue Cave</span>
+                  <span class="badge b-spot">🌃 Shibuya</span>
+                </div>
+              </div>
+              <div class="card-title">ห้าแยก Shibuya • Shibuya Sky • อุโมงค์ไฟ Ao no Dokutsu</div>
+              <div class="card-jp">青の洞窟 SHIBUYA (Shibuya Blue Cave)</div>
+              <div class="card-desc">
+                แตะบัตร Suica/IC Card นั่งรถไฟสาย JR Yamanote จากชินจูกุเพียง 7 นาที มาถ่ายรูปห้าแยกชิบูย่าและรูปปั้นฮาจิโกะ เดินชมอุโมงค์ไฟสีน้ำเงิน <strong>Shibuya Blue Cave</strong> (เปิดไฟ 17:00–22:00 น. เข้าฟรี) <em>*หากต้องการขึ้น Shibuya Sky แนะนำจองตั๋วล่วงหน้า 2 สัปดาห์เป๊ะๆ</em>
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Shibuya+Blue+Cave+Yoyogi+Park" target="_blank" rel="noopener">📍 Shibuya Blue Cave</a>
+                <a class="map-btn secondary" href="https://www.google.com/maps/search/?api=1&query=Shibuya+Sky" target="_blank" rel="noopener">📍 Shibuya Sky</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="d2-s7">
+            <div class="card-cat-rail cat-eat"><span class="cat-rail-text">🥩 กิน</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge pin-food">7</span>
+                <span class="time-tag">20:00 – 22:00</span>
+                <div class="badges">
+                  <span class="badge b-food">🥩 มื้อค่ำ Yakiniku</span>
+                  <span class="badge b-event">✨ ไฟ Shinjuku</span>
+                </div>
+              </div>
+              <div class="card-title">ฉลองมื้อแรกโตเกียว: Yakiniku Ushigoro &amp; ไฟ Shinjuku Minamilumi</div>
+              <div class="card-jp">焼肉うしごろ 新宿三丁目店 (Yakiniku Ushigoro Shinjuku)</div>
+              <div class="card-desc">
+                จัดเต็มเนื้อวากิว A5 คัดพิเศษ ลิ้นวัวหนานุ่ม บริการย่างให้ระดับพรีเมียม (จองโต๊ะออนไลน์ล่วงหน้า) อิ่มแล้วเดินย่อยชมไฟประดับ <strong>Shinjuku Minamilumi</strong> บริเวณ Southern Terrace ระหว่างเดินกลับโรงแรม
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Yakiniku+Ushigoro+Shinjuku+Sanchome" target="_blank" rel="noopener">📍 Yakiniku Ushigoro</a>
+                <a class="map-btn secondary" href="https://www.google.com/maps/search/?api=1&query=Shinjuku+Southern+Terrace" target="_blank" rel="noopener">📍 Shinjuku Minamilumi</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== DAY 3 ==================== -->
+      <section class="day-section view-block" data-section="day3">
+        <div class="day-header zone-gala">
+          <div>
+            <div class="day-title">Day 3 • จันทร์ 14 ธ.ค. 2026</div>
+            <div class="day-subtitle">ชินคันเซ็นไปตะลุยหิมะ GALA Yuzawa ➔ กลับโตเกียวกินซูชิ &amp; เดินตลาดคริสต์มาส</div>
+          </div>
+          
+          <span class="day-badge">🚆 เปิดใช้ JR Pass วันที่ 1 (14–16 ธ.ค.)</span>
+        </div>
+
+        <!-- DAY 3 AERIAL MAP -->
+        <div class="route-map-card">
+          <div class="route-map-head">
+            <div class="route-map-title-wrap">
+              <span class="route-map-title">🛰️ ภาพถ่ายทางอากาศ Day 3: ชินคันเซ็นไป-กลับ GALA ➔ โตเกียวยามค่ำ</span>
+              <span class="route-stats">🚄 ไป-กลับ ~400 กม. (75 น./เที่ยว)</span>
+            </div>
+            <div class="route-head-actions">
+              <a class="gmaps-route-btn" href="https://www.google.com/maps/dir/Kaiten+Sushi+Ginza+Onodera+Omotesando/Roppongi+Hills+Keyakizaka+Dori/Shiba+Park+Tokyo+Tower" target="_blank" rel="noopener">📍 รูทโตเกียวเย็น Google Maps</a>
+              <button class="toggle-map-btn" type="button" data-toggle-map>ซ่อนแผนที่</button>
+            </div>
+          </div>
+          <div class="route-map-body">
+            <div class="map-toolbar">
+              <div class="zoom-pills" data-zoom-group="map-day3">
+                <button class="zoom-pill active" type="button" data-zoom="all">🌏 ภาพรวมชินคันเซ็น</button>
+                <button class="zoom-pill" type="button" data-zoom="galaSnow">❄️ ซูม GALA หิมะ</button>
+                <button class="zoom-pill" type="button" data-zoom="tokyoNight">🎄 ซูมโตเกียวยามค่ำ</button>
+              </div>
+              <button class="layer-toggle-btn" type="button" data-layer-toggle="map-day3">🗺️ สลับแผนที่ถนน</button>
+            </div>
+            <div id="map-day3" class="aerial-map" aria-label="แผนที่ภาพถ่ายทางอากาศ Day 3"></div>
+            <div class="map-footer-bar">
+              <span class="map-hint">👆 กดตัวเลขบนแผนที่เพื่อเลื่อนลงไปดูรายละเอียดกิจกรรม</span>
+              <div class="map-legend-inline">
+                <span class="leg-line"><span class="leg-swatch" style="background:#38BDF8"></span>ชินคันเซ็น GALA</span>
+                <span class="leg-line"><span class="leg-swatch" style="background:#C084FC"></span>โตเกียวคริสต์มาส</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline">
+          <article class="card" id="d3-s1">
+            <div class="card-cat-rail cat-transit"><span class="cat-rail-text">🚄 เดินทาง</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge" style="background:#1F242D">1</span>
+                <span class="time-tag">07:45 – 09:49</span>
+                <div class="badges">
+                  <span class="badge b-transit">🚄 Joetsu Shinkansen</span>
+                  <span class="badge b-hotel">🚆 JR Pass วันที่ 1</span>
+                </div>
+              </div>
+              <div class="card-title">เปิดใช้ JR Tokyo Wide Pass • ชินคันเซ็น ➔ GALA Yuzawa</div>
+              <div class="card-jp">ガーラ湯沢駅 (GALA Yuzawa Station)</div>
+              <div class="card-desc">
+                เริ่มเปิดใช้ <strong>JR Tokyo Wide Pass (14–16 ธ.ค.)</strong> นั่ง JR จากชินจูกุไปสถานี Tokyo หรือ Ueno แล้วต่อ <strong>Joetsu Shinkansen</strong> รอบ ~08:30 น. ใช้เวลาเพียง ~75 นาที ถึงหน้าทางขึ้นกระเช้าทันที (จองที่นั่งฟรีที่ตู้สีเขียวหน้าสถานีตั้งแต่วันที่ 13 เย็นก็ได้)
+              </div>
+              <div class="tip-strip info">
+                <strong>💡 คุ้มตั้งแต่เที่ยวแรก:</strong> แค่ชินคันเซ็นไป-กลับ GALA Yuzawa ก็ ~14,000 เยนแล้ว แถมยังใช้ฟรีต่อวันที่ 15 ในโตเกียว และนั่ง <strong>Narita Express (N'EX)</strong> วันกลับวันที่ 16 ฟรีอีกด้วย!
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="d3-s2">
+            <div class="card-cat-rail cat-sight"><span class="cat-rail-text">❄️ เที่ยว</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge pin-gala">2</span>
+                <span class="time-tag">09:50 – 13:30</span>
+                <div class="badges">
+                  <span class="badge b-spot">❄️ ลานหิมะ &amp; กระเช้า</span>
+                  <span class="badge b-tip">📢 อัปเดต 2026</span>
+                </div>
+              </div>
+              <div class="card-title">GALA Yuzawa Snow Resort (กระเช้าชมวิว &amp; เล่นหิมะ)</div>
+              <div class="card-desc">
+                นั่งกระเช้า Gondola ขึ้นยอดเขาชมวิวภูเขาหิมะสีขาวโพลน ถ่ายรูปกับระฆังแห่งความรัก และเล่นกิจกรรมบนหิมะ แวะกินข้าวแกงกะหรี่/ราเม็งร้อนๆ ในอาคาร Cowabunga ก่อนนั่งชินคันเซ็นรอบ ~14:00 น. กลับโตเกียว
+              </div>
+              <div class="tip-strip">
+                <strong>🎿 ข้อมูลสำคัญช่วง 12–18 ธ.ค. 2026:</strong> GALA Yuzawa เปิดให้บริการเฉพาะ <strong>โซนชมวิวและเล่นหิมะ (Sightseeing Operation)</strong> ลานสกี/สโนว์บอร์ดจะเปิดจริงวันที่ 19 ธ.ค.<br>
+                <strong>👉 ทางเลือกถ้าอยากเล่นสกีจริงจัง:</strong> ลงสถานี <strong>Echigo-Yuzawa</strong> แล้วต่อรถชัตเติลบัสฟรี (~20 นาที) ไปลานสกี <strong>Kagura / Mitsumata</strong> ซึ่งเปิดให้เล่นสกีแล้วครับ
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=GALA+Yuzawa+Snow+Resort" target="_blank" rel="noopener">📍 GALA Yuzawa</a>
+                <a class="map-btn secondary" href="https://www.google.com/maps/search/?api=1&query=Kagura+Ski+Resort+Mitsumata" target="_blank" rel="noopener">📍 Kagura Ski (ทางเลือกสกี)</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="d3-s3">
+            <div class="card-cat-rail cat-eat"><span class="cat-rail-text">🍣 กิน</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge pin-food">3</span>
+                <span class="time-tag">16:00 – 18:00</span>
+                <div class="badges">
+                  <span class="badge b-food">🍣 ซูชิสายพานพรีเมียม</span>
+                  <span class="badge b-shop">🛍️ Omotesando</span>
+                </div>
+              </div>
+              <div class="card-title">Kaiten Sushi Ginza Onodera &amp; เดินเล่น Omotesando</div>
+              <div class="card-jp">廻転鮨 銀座おのでら 本店 (Omotesando)</div>
+              <div class="card-desc">
+                กลับถึงโตเกียวช่วงบ่ายแก่ๆ แวะเดินช้อปถนน Omotesando ที่มีไฟประดับต้นไม้สวยงาม และจัดมื้อบ่าย-เย็นด้วยซูชิปลาสดระดับเชฟมิชลินในราคามิตรภาพที่ <strong>Ginza Onodera</strong> (หรือแวะชิมแซนด์วิชล็อบสเตอร์ <strong>Luke's Lobster</strong>)
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Kaiten+Sushi+Ginza+Onodera+Omotesando" target="_blank" rel="noopener">📍 Ginza Onodera</a>
+                <a class="map-btn secondary" href="https://www.google.com/maps/search/?api=1&query=Omotesando+Hills" target="_blank" rel="noopener">📍 Omotesando</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="d3-s4">
+            <div class="card-cat-rail cat-event"><span class="cat-rail-text">🎄 ไฟหนาว</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge pin-event">4</span>
+                <span class="pin-num-badge pin-tokyo">5</span>
+                <span class="time-tag">18:30 – 21:30</span>
+                <div class="badges">
+                  <span class="badge b-event">🎄 ไฮไลต์คริสต์มาส</span>
+                  <span class="badge b-spot">🗼 Tokyo Tower</span>
+                </div>
+              </div>
+              <div class="card-title">ไฟประดับ Roppongi Keyakizaka ➔ Tokyo Christmas Market 2026</div>
+              <div class="card-jp">六本木ヒルズ けやき坂イルミネーション • 東京クリスマスマーケット (芝公園)</div>
+              <div class="card-desc">
+                <ul>
+                  <li><strong>Roppongi Keyakizaka:</strong> ถนนต้นไม้ไฟสีขาว-น้ำเงินที่มี <strong>Tokyo Tower</strong> สีส้มตั้งตระหง่านอยู่ด้านหลัง โรแมนติกที่สุดในโตเกียว (17:00–23:00 น. เข้าฟรี)</li>
+                  <li><strong>Tokyo Christmas Market 2026 @ Shiba Park:</strong> เดินหรือนั่งแท็กซี่สั้นๆ มาที่สวนชิบะ ชมพีระมิดคริสต์มาสไม้สูง 14 เมตรจากเยอรมนี จิบไวน์อุ่น (Glühwein) กินไส้กรอกเยอรมันและช็อกโกแลตร้อน (แนะนำจองตั๋วผ่าน Klook/KKday เพื่อรับแก้วมักลิมิเต็ด)</li>
+                </ul>
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Roppongi+Hills+Keyakizaka+Dori" target="_blank" rel="noopener">📍 Roppongi Keyakizaka</a>
+                <a class="map-btn secondary" href="https://www.google.com/maps/search/?api=1&query=Shiba+Park+Tokyo+Tower" target="_blank" rel="noopener">📍 Shiba Park (Christmas Market)</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== DAY 4 ==================== -->
+      <section class="day-section view-block" data-section="day4">
+        <div class="day-header zone-tokyo">
+          <div>
+            <div class="day-title">Day 4 • อังคาร 15 ธ.ค. 2026</div>
+            <div class="day-subtitle">ตะลุยกินตลาดปลา Tsukiji ➔ โอมากาเสะ ➔ วัดอาซากุสะ &amp; ช้อปของฝาก Ueno ➔ อิซากายะ</div>
+          </div>
+          
+          <span class="day-badge">🚆 JR Pass วันที่ 2 (เที่ยวรอบโตเกียว)</span>
+        </div>
+
+        <!-- DAY 4 AERIAL MAP -->
+        <div class="route-map-card">
+          <div class="route-map-head">
+            <div class="route-map-title-wrap">
+              <span class="route-map-title">🛰️ ภาพถ่ายทางอากาศ Day 4: ลูปตะลุยกิน &amp; ช้อปปิ้งรอบโตเกียว</span>
+              <span class="route-stats">🚇 6 โซนฮิต • วนครบไม่ย้อนทาง</span>
+            </div>
+            <div class="route-head-actions">
+              <a class="gmaps-route-btn" href="https://www.google.com/maps/dir/Keio+Presso+Inn+Shinjuku/Tsukiji+Outer+Market/Manten+Sushi+Marunouchi/Senso-ji+Temple/Takeya+Okachimachi+Ueno/Omoide+Yokocho+Shinjuku" target="_blank" rel="noopener">📍 เปิดรูทเต็มวัน Google Maps</a>
+              <button class="toggle-map-btn" type="button" data-toggle-map>ซ่อนแผนที่</button>
+            </div>
+          </div>
+          <div class="route-map-body">
+            <div class="map-toolbar">
+              <div class="zoom-pills" data-zoom-group="map-day4">
+                <button class="zoom-pill active" type="button" data-zoom="all">🌏 ลูปโตเกียวทั้งหมด</button>
+                <button class="zoom-pill" type="button" data-zoom="eastTokyo">🏮 ฝั่งตะวันออก (Tsukiji–Asakusa–Ueno)</button>
+              </div>
+              <button class="layer-toggle-btn" type="button" data-layer-toggle="map-day4">🗺️ สลับแผนที่ถนน</button>
+            </div>
+            <div id="map-day4" class="aerial-map" aria-label="แผนที่ภาพถ่ายทางอากาศ Day 4"></div>
+            <div class="map-footer-bar">
+              <span class="map-hint">👆 กดตัวเลขบนแผนที่เพื่อเลื่อนลงไปดูรายละเอียดจุดนั้น</span>
+              <div class="map-legend-inline">
+                <span class="leg-line"><span class="leg-swatch" style="background:#FB7185"></span>เส้นทางเที่ยวหลัก</span>
+                <span class="leg-line" style="color:#FBBF24"><span class="leg-swatch dashed"></span>กลับชินจูกุ</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline">
+          <article class="card" id="d4-s1">
+            <div class="card-cat-rail cat-eat"><span class="cat-rail-text">🦀 กิน</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge pin-food">2</span>
+                <span class="time-tag">08:30 – 10:45</span>
+                <div class="badges">
+                  <span class="badge b-food">🦀 ตลาดปลา</span>
+                  <span class="badge b-tip">💵 พกเงินสด</span>
+                </div>
+              </div>
+              <div class="card-title">ตลาดนอก Tsukiji (Tsukiji Outer Market)</div>
+              <div class="card-jp">築地場外市場 (Tsukiji Jogai Shijo)</div>
+              <div class="card-desc">
+                สวรรค์สายซีฟู้ดยามเช้า! ห้ามพลาด: <strong>ไข่หวานย่างร้อน Yamacho (100–200 เยน), หอยเชลล์โฮตาเตะย่างเนย, อูนิ/โทโร่สดๆ และไดฟูกุสตรอว์เบอร์รี Soratsuki</strong><br>
+                <em>*ทางเลือกเพิ่มเติม: ตลาดสไตล์เอโดะเปิดใหม่ <strong>Toyosu Senkyaku Banrai</strong> เดินสบายสะอาดมาก</em>
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Tsukiji+Outer+Market" target="_blank" rel="noopener">📍 ตลาดนอก Tsukiji</a>
+                <a class="map-btn secondary" href="https://www.google.com/maps/search/?api=1&query=Toyosu+Senkyaku+Banrai" target="_blank" rel="noopener">📍 Toyosu Senkyaku Banrai</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="d4-s2">
+            <div class="card-cat-rail cat-eat"><span class="cat-rail-text">🍣 กิน</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge pin-food">3</span>
+                <span class="time-tag">12:00 – 13:45</span>
+                <div class="badges">
+                  <span class="badge b-food">🍣 มื้อพิเศษ Omakase</span>
+                  <span class="badge b-tip">📅 ต้องจองล่วงหน้า</span>
+                </div>
+              </div>
+              <div class="card-title">Lunch Omakase: Sushi Iwase หรือ Manten Sushi</div>
+              <div class="card-jp">すし岩瀬 (Nishi-Shinjuku) หรือ まんてん鮨 (Marunouchi)</div>
+              <div class="card-desc">
+                เลือกจอง 1 ร้านตามงบประมาณและเส้นทาง:
+                <ul>
+                  <li><strong>Manten Sushi (Marunouchi):</strong> เดินทางต่อจาก Tsukiji ใกล้มาก! โอมากาเสะ ~20 คำ คุ้มที่สุดในโตเกียว (มื้อเที่ยง ~5,500 เยน / มื้อเย็น ~8,800 เยน)</li>
+                  <li><strong>Sushi Iwase (Nishi-Shinjuku):</strong> ใกล้โรงแรม เดินกลับไปเก็บของได้ทันที รางวัล Top 100 Sushi Tokyo คอร์สเที่ยง ~10,000–12,000 เยน</li>
+                </ul>
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Manten+Sushi+Marunouchi" target="_blank" rel="noopener">📍 Manten Sushi</a>
+                <a class="map-btn secondary" href="https://www.google.com/maps/search/?api=1&query=Sushi+Iwase+Shinjuku" target="_blank" rel="noopener">📍 Sushi Iwase</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="d4-s3">
+            <div class="card-cat-rail cat-sight"><span class="cat-rail-text">🏮 เที่ยว</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge pin-tokyo">4</span>
+                <span class="time-tag">14:30 – 16:30</span>
+                <div class="badges">
+                  <span class="badge b-spot">🏮 วัดอาซากุสะ</span>
+                  <span class="badge b-food">🍵 มัทฉะ &amp; เมลอนปัง</span>
+                </div>
+              </div>
+              <div class="card-title">วัด Senso-ji (โคมแดงยักษ์) &amp; ถนน Nakamise</div>
+              <div class="card-jp">浅草寺 (Senso-ji Temple, Asakusa)</div>
+              <div class="card-desc">
+                ไหว้พระขอพร ถ่ายรูปโคมแดง Kaminarimon เดินชิม <strong>เมลอนปังอบใหม่ Kagetsudo</strong> และ <strong>ไอศกรีมมัทฉะเข้มข้น 7 ระดับ Suzukien Asakusa</strong> (สายเนื้อทอด/เทมปุระ แถวนี้มี Gyukatsu Motomura และ Kaneko Hannosuke ด้วย)
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Senso-ji+Temple+Asakusa" target="_blank" rel="noopener">📍 วัด Senso-ji</a>
+                <a class="map-btn secondary" href="https://www.google.com/maps/search/?api=1&query=Suzukien+Asakusa" target="_blank" rel="noopener">📍 Suzukien Matcha</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="d4-s4">
+            <div class="card-cat-rail cat-shop"><span class="cat-rail-text">🛍️ ช็อป</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge pin-shop">5</span>
+                <span class="time-tag">16:45 – 19:00</span>
+                <div class="badges">
+                  <span class="badge b-shop">🛍️ ของฝาก Tax-Free</span>
+                  <span class="badge b-transit">🚆 JR Ueno (ฟรี)</span>
+                </div>
+              </div>
+              <div class="card-title">ตลาด Ameyoko &amp; ตึกม่วง Takeya (Ueno)</div>
+              <div class="card-jp">アメヤ横丁 • 多慶屋 (Takeya)</div>
+              <div class="card-desc">
+                แหล่งซื้อขนมของฝาก วิตามิน เครื่องสำอาง รองเท้า และของใช้ราคาประหยัด ทำ Tax-Free ได้ครบในจุดเดียว พก <strong>พาสปอร์ตตัวจริง</strong> ไปด้วยทุกครั้งนะครับ
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Takeya+Okachimachi+Ueno" target="_blank" rel="noopener">📍 ตึกม่วง Takeya</a>
+                <a class="map-btn secondary" href="https://www.google.com/maps/search/?api=1&query=Ameyoko+Shopping+District+Ueno" target="_blank" rel="noopener">📍 ตลาด Ameyoko</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="d4-s5">
+            <div class="card-cat-rail cat-eat"><span class="cat-rail-text">🍢 กิน</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge pin-tokyo">6</span>
+                <span class="time-tag">19:45 – 22:30</span>
+                <div class="badges">
+                  <span class="badge b-food">🍢 อิซากายะ &amp; ราเม็ง</span>
+                  <span class="badge b-spot">🐈 ป้ายแมว 3D</span>
+                </div>
+              </div>
+              <div class="card-title">Omoide Yokocho (Shinjuku) &amp; ปิดท้าย Ichiran รอบดึก</div>
+              <div class="card-jp">思い出横丁 (ตรอกแห่งความทรงจำ ชินจูกุ)</div>
+              <div class="card-desc">
+                สัมผัสบรรยากาศโตเกียวยามค่ำคืนแท้ๆ ในตรอกปิ้งย่างยากิโทริควันโขมง จิบเบียร์เย็นๆ คู่ไก่ย่างถ่าน แวะถ่ายรูป <strong>ป้ายแมวยักษ์ 3D Cross Shinjuku</strong> และถ้ายังไหวปิดท้ายด้วยราเม็งข้อสอบ <strong>Ichiran</strong> หลัง 22:00 น. (คิวจะสั้นลงมาก) ก่อนกลับแพ็กกระเป๋า
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Omoide+Yokocho+Shinjuku" target="_blank" rel="noopener">📍 Omoide Yokocho</a>
+                <a class="map-btn secondary" href="https://www.google.com/maps/search/?api=1&query=Cross+Shinjuku+Vision+3D+Cat" target="_blank" rel="noopener">📍 ป้ายแมวยักษ์ 3D</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== DAY 5 ==================== -->
+      <section class="day-section view-block" data-section="day5">
+        <div class="day-header zone-return">
+          <div>
+            <div class="day-title">Day 5 • พุธ 16 ธ.ค. 2026</div>
+            <div class="day-subtitle">วันเดินทางกลับกรุงเทพฯ • ใช้ JR Pass นั่ง Narita Express (N'EX) ไปสนามบินฟรี!</div>
+          </div>
+          
+          <span class="day-badge">🚆 JR Pass วันที่ 3 (นั่ง N'EX ฟรี!)</span>
+        </div>
+
+        <!-- DAY 5 AERIAL MAP -->
+        <div class="route-map-card">
+          <div class="route-map-head">
+            <div class="route-map-title-wrap">
+              <span class="route-map-title">🛰️ ภาพถ่ายทางอากาศ Day 5: ชินจูกุ ➔ สนามบินนาริตะ (Plan A / B)</span>
+              <span class="route-stats">🚆 N'EX ฟรีด้วย JR Pass (~80 น.)</span>
+            </div>
+            <div class="route-head-actions">
+              <a class="gmaps-route-btn" href="https://www.google.com/maps/dir/Keio+Presso+Inn+Shinjuku/Narita+Airport+Terminal+2" target="_blank" rel="noopener">📍 รูทไปนาริตะ Google Maps</a>
+              <button class="toggle-map-btn" type="button" data-toggle-map>ซ่อนแผนที่</button>
+            </div>
+          </div>
+          <div class="route-map-body">
+            <div class="map-toolbar">
+              <div class="zoom-pills" data-zoom-group="map-day5">
+                <button class="zoom-pill active" type="button" data-zoom="all">🌏 ชินจูกุ ➔ นาริตะ</button>
+                <button class="zoom-pill" type="button" data-zoom="planB">🛍️ ซูม Plan B (ชินจูกุ–กินซ่า)</button>
+              </div>
+              <button class="layer-toggle-btn" type="button" data-layer-toggle="map-day5">🗺️ สลับแผนที่ถนน</button>
+            </div>
+            <div id="map-day5" class="aerial-map" aria-label="แผนที่ภาพถ่ายทางอากาศ Day 5"></div>
+            <div class="map-footer-bar">
+              <span class="map-hint">👆 กดตัวเลขบนแผนที่เพื่อเทียบ Plan A (ไฟลต์เช้า) และ Plan B (ไฟลต์ค่ำ)</span>
+              <div class="map-legend-inline">
+                <span class="leg-line"><span class="leg-swatch" style="background:#34D399"></span>Plan A (N'EX ฟรี)</span>
+                <span class="leg-line" style="color:#FBBF24"><span class="leg-swatch dashed"></span>Plan B (ไฟลต์ค่ำ)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline">
+          <article class="card" id="d5-s1">
+            <div class="card-cat-rail cat-transit"><span class="cat-rail-text">✈️ เดินทาง</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge pin-return">1</span>
+                <span class="pin-num-badge pin-return">2</span>
+                <span class="time-tag">Plan A • ไฟลต์ 11:10 น. (XJ603)</span>
+                <div class="badges">
+                  <span class="badge b-hotel">🚆 N'EX ฟรีด้วย JR Pass</span>
+                </div>
+              </div>
+              <div class="card-title">07:15 เช็กเอาต์ ➔ Narita Express (N'EX) ฟรีตรงสู่นาริตะ T2</div>
+              <div class="card-desc">
+                <ul>
+                  <li><strong>07:15 น.</strong> เช็กเอาต์จาก Keio Presso Inn Shinjuku</li>
+                  <li><strong>07:38 น.</strong> ใช้ <strong>JR Tokyo Wide Pass (วันที่ 3)</strong> นั่งรถไฟด่วน <strong>Narita Express (N'EX) ฟรี!</strong> จากสถานี Shinjuku ยิงยาวถึง Narita Terminal 2 (~80 นาที ถึง ~08:55 น. แนะนำจองที่นั่งล่วงหน้าฟรีที่ตู้สีเขียวตั้งแต่คืนวันที่ 15)</li>
+                  <li><strong>09:00 – 10:40 น.</strong> เช็กอิน โหลดกระเป๋า ผ่าน ตม. แล้วเก็บตกของฝาก Duty Free ในสนามบิน (Royce ช็อกโกแลตสด, Shiroi Koibito, Tokyo Banana, KitKat รสพิเศษ)</li>
+                </ul>
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=JR+Shinjuku+Station" target="_blank" rel="noopener">📍 JR Shinjuku Station</a>
+                <a class="map-btn secondary" href="https://www.google.com/maps/search/?api=1&query=Narita+Airport+Terminal+2" target="_blank" rel="noopener">📍 Narita Terminal 2</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="d5-s2">
+            <div class="card-cat-rail cat-shop"><span class="cat-rail-text">🛍️ ช็อป</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="pin-num-badge pin-shop">B1</span>
+                <span class="pin-num-badge pin-shop">B2</span>
+                <span class="time-tag">Plan B • กรณีเปลี่ยนเป็นไฟลต์ค่ำ (XJ607)</span>
+                <div class="badges">
+                  <span class="badge b-food">🥩 มื้ออำลาสุดคุ้ม</span>
+                  <span class="badge b-shop">🛍️ ช้อป Ginza</span>
+                </div>
+              </div>
+              <div class="card-title">ฝากกระเป๋าที่โรงแรม ➔ เก็บตกช้อปปิ้ง Ginza &amp; นั่ง N'EX ฟรีรอบเย็น</div>
+              <div class="card-desc">
+                <ul>
+                  <li><strong>10:00 น.</strong> เช็กเอาต์และฝากกระเป๋าไว้ที่ฟรอนต์โรงแรม Keio Presso Inn Shinjuku</li>
+                  <li><strong>11:30 น.</strong> จัดมื้อเที่ยงอำลา: <strong>Jojoen Lunch Set</strong> (วากิวราคาครึ่งเดียวของมื้อเย็น ~3,500–6,500 เยน) หรือซูชิสายพานฮอกไกโด <strong>Nemuro Hanamaru (Ginza)</strong></li>
+                  <li><strong>13:30 – 15:30 น.</strong> เดินช้อปปิดท้ายที่ <strong>Uniqlo Flagship Store 12 ชั้น (Ginza)</strong> หรือ <strong>Don Quijote Shinjuku</strong></li>
+                  <li><strong>16:00 น.</strong> กลับมารับกระเป๋า ใช้ <strong>JR Pass นั่ง N'EX ฟรี</strong> จากชินจูกุถึงนาริตะ Terminal 2 ก่อน 17:45 น.</li>
+                </ul>
+              </div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Jojoen+Shinjuku" target="_blank" rel="noopener">📍 Jojoen Shinjuku</a>
+                <a class="map-btn secondary" href="https://www.google.com/maps/search/?api=1&query=Uniqlo+Ginza+Flagship" target="_blank" rel="noopener">📍 Uniqlo Ginza 12 ชั้น</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== FOOD DIRECTORY ==================== -->
+      <section class="day-section view-block" data-section="food">
+        <div class="day-header zone-food">
+          <div>
+            <div class="day-title">🍣 ลายแทงร้านอาหารเด็ดประจำทริป</div>
+            <div class="day-subtitle">คัดเน้นๆ ตามโจทย์: ยากินิกุ • โอมากาเสะ • ซูชิปลาสด • ตลาดปลา • ของเด็ดรอบฟูจิ</div>
+          </div>
+          <span class="day-badge">Tabelog 3.5+ = ระดับเทพ</span>
+        </div>
+
+        <h3 class="food-cat-title">🥩 ยากินิกุ (Yakiniku)</h3>
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-cat-rail cat-eat"><span class="cat-rail-text">🥩 กิน</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="badge b-food">Shinjuku / Ginza</span>
+                <span class="price-pill">¥8,000 – ¥14,000</span>
+              </div>
+              <div class="card-title">Yakiniku Ushigoro (焼肉うしごろ)</div>
+              <div class="card-desc">วากิว A5 ลายหินอ่อนละลายในปาก บรรยากาศโรแมนติกเหมาะกับคู่รัก พนักงานช่วยย่างเนื้อให้สุกพอดีคำ แนะนำจองผ่านเว็บล่วงหน้า</div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Yakiniku+Ushigoro+Shinjuku+Sanchome" target="_blank" rel="noopener">📍 Google Maps</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-cat-rail cat-eat"><span class="cat-rail-text">🥩 กิน</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="badge b-food">Shinjuku (Lunch คุ้มมาก)</span>
+                <span class="price-pill">Lunch ¥3,500 – ¥6,500</span>
+              </div>
+              <div class="card-title">Jojoen (叙々苑)</div>
+              <div class="card-desc">ร้านเนื้อย่างระดับตำนานของญี่ปุ่น <strong>ทริคประหยัดงบ:</strong> ไปกินเซตมื้อเที่ยง (11:30–14:00 น.) ได้เนื้อเกรดพรีเมียมพร้อมสลัดผักสูตรเด็ดในราคาครึ่งเดียว</div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Jojoen+Shinjuku" target="_blank" rel="noopener">📍 Google Maps</a>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <h3 class="food-cat-title">🍣 โอมากาเสะ (Omakase — แนะนำจองล่วงหน้า)</h3>
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-cat-rail cat-eat"><span class="cat-rail-text">🍣 กิน</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="badge b-food">Nishi-Shinjuku (ใกล้โรงแรม)</span>
+                <span class="price-pill">Lunch ¥10,000 – ¥12,000</span>
+              </div>
+              <div class="card-title">Sushi Iwase (すし岩瀬)</div>
+              <div class="card-desc">รางวัล Top 100 Sushi Tokyo เดินจาก Keio Presso Inn ได้เลย เชฟใจดีต้อนรับชาวต่างชาติดีมาก ปลามีรสชาติละมุนแบบเอโดะแท้</div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Sushi+Iwase+Shinjuku" target="_blank" rel="noopener">📍 Google Maps</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-cat-rail cat-eat"><span class="cat-rail-text">🍣 กิน</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="badge b-food">Marunouchi / Nihonbashi</span>
+                <span class="price-pill">Lunch ¥5,500 / Dinner ¥8,800</span>
+              </div>
+              <div class="card-title">Manten Sushi (まんてん鮨)</div>
+              <div class="card-desc">โอมากาเสะที่คุ้มค่าที่สุดในโตเกียว เสิร์ฟ ~20 คำ ทั้งอูนิ โอโทโร่ หอยเป๋าฮื้อ ปลาตามฤดูกาล จองออนไลน์ผ่านเว็บได้ง่าย</div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Manten+Sushi+Marunouchi" target="_blank" rel="noopener">📍 Google Maps</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-cat-rail cat-eat"><span class="cat-rail-text">🍣 กิน</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="badge b-food">Shinjuku NEWoMan</span>
+                <span class="price-pill">Lunch ¥4,950 / Dinner ¥9,900</span>
+              </div>
+              <div class="card-title">Sushi Tokyo Ten (すし 東京 テン)</div>
+              <div class="card-desc">ทำเลดีสุดๆ อยู่ในห้าง NEWoMan ติดสถานีชินจูกุ เดินกลับโรงแรมสบาย เสิร์ฟคอร์สแน่นๆ แนะนำจองออนไลน์</div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Sushi+Tokyo+Ten+Shinjuku" target="_blank" rel="noopener">📍 Google Maps</a>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <h3 class="food-cat-title">🐟 ซูชิปลาสด (ไม่ต้องจอง) &amp; ตลาดปลา</h3>
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-cat-rail cat-eat"><span class="cat-rail-text">🐟 กิน</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="badge b-food">Ginza / Tokyo Station</span>
+                <span class="price-pill">¥2,500 – ¥4,500</span>
+              </div>
+              <div class="card-title">Nemuro Hanamaru (根室花まる)</div>
+              <div class="card-desc">ซูชิสายพานชื่อดังส่งตรงจากฮอกไกโด หอยเชลล์ 2 ชั้น (Double Hotate) และปลาเนื้อขาวสดหวานมาก ไปกดบัตรคิวก่อนเวลาหิว 45 นาที</div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Nemuro+Hanamaru+Ginza" target="_blank" rel="noopener">📍 Google Maps</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-cat-rail cat-eat"><span class="cat-rail-text">🍣 กิน</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="badge b-food">Omotesando</span>
+                <span class="price-pill">¥3,500 – ¥6,000</span>
+              </div>
+              <div class="card-title">Kaiten Sushi Ginza Onodera</div>
+              <div class="card-desc">สายพานเกรดพรีเมียมในเครือร้านมิชลิน วัตถุดิบปลาทูน่าจากเจ้าดัง Yamayuki ข้าวซูชิปรุงน้ำส้มสายชูแดงหอมกลมกล่อม</div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Kaiten+Sushi+Ginza+Onodera+Omotesando" target="_blank" rel="noopener">📍 Google Maps</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-cat-rail cat-eat"><span class="cat-rail-text">🦀 กิน</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="badge b-food">08:00 – 13:00 น.</span>
+                <span class="price-pill">Street Food</span>
+              </div>
+              <div class="card-title">ตลาดนอก Tsukiji &amp; Toyosu Senkyaku Banrai</div>
+              <div class="card-desc"><strong>Tsukiji:</strong> ไข่หวาน Yamacho, หอยเชลล์ย่างเนย, อูนิสด, ไดฟูกุ Soratsuki • <strong>Toyosu:</strong> โซนเปิดใหม่สไตล์เอโดะ สะอาด เดินสบาย</div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Tsukiji+Outer+Market" target="_blank" rel="noopener">📍 Tsukiji</a>
+                <a class="map-btn secondary" href="https://www.google.com/maps/search/?api=1&query=Toyosu+Senkyaku+Banrai" target="_blank" rel="noopener">📍 Toyosu</a>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <h3 class="food-cat-title">🗻 ของเด็ดโซนฟูจิ &amp; ร้านดังโตเกียวเพิ่มเติม</h3>
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-cat-rail cat-eat"><span class="cat-rail-text">🍜 กิน</span></div>
+            <div class="card-body">
+              <div class="card-top"><span class="badge b-food">Fujinomiya • Day 1</span></div>
+              <div class="card-title">Uruoitei (うるおいてい)</div>
+              <div class="card-desc">ยากิโซบะฟูจิโนะมิยะเส้นเหนียวนุ่ม ผัดบนกระทะเหล็กต่อหน้า โรยผงปลาซาร์ดีนหอมๆ</div>
+              <div class="card-actions"><a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Uruoitei+Fujinomiya" target="_blank" rel="noopener">📍 Google Maps</a></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-cat-rail cat-eat"><span class="cat-rail-text">🍲 กิน</span></div>
+            <div class="card-body">
+              <div class="card-top"><span class="badge b-food">Kawaguchiko • Day 2</span></div>
+              <div class="card-title">Houtou Fudou (ほうとう不動)</div>
+              <div class="card-desc">อุด้งเส้นแบนต้มซุปมิโสะฟักทองในหม้อเหล็กใบใหญ่ ร้อนๆ แก้หนาว ในอาคารโดมก้อนเมฆสีขาว</div>
+              <div class="card-actions"><a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Houtou+Fudou+Higashikoiji" target="_blank" rel="noopener">📍 Google Maps</a></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-cat-rail cat-eat"><span class="cat-rail-text">🍖 กิน</span></div>
+            <div class="card-body">
+              <div class="card-top"><span class="badge b-food">Shibuya (จองคิวผ่านเว็บ)</span></div>
+              <div class="card-title">Hikiniku to Come (挽肉と米)</div>
+              <div class="card-desc">แฮมเบิร์กเนื้อย่างถ่านสดๆ เสิร์ฟทีละชิ้นบนข้าวญี่ปุ่นหุงหม้อดิน กินคู่ไข่ดิบและน้ำจิ้มหลากหลาย</div>
+              <div class="card-actions"><a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Hikiniku+to+Come+Shibuya" target="_blank" rel="noopener">📍 Google Maps</a></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-cat-rail cat-eat"><span class="cat-rail-text">🍜 กิน</span></div>
+            <div class="card-body">
+              <div class="card-top"><span class="badge b-food">Ginza • มิชลินไกด์</span></div>
+              <div class="card-title">Ginza Kagari (銀座 篝)</div>
+              <div class="card-desc">ราเม็งซุปไก่เข้มข้น (Tori Paitan) รสละมุนคล้ายซุปครีมหอมๆ ท็อปปิ้งผักตามฤดูกาล</div>
+              <div class="card-actions"><a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Ginza+Kagari+Main+Branch" target="_blank" rel="noopener">📍 Google Maps</a></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== WINTER EVENTS ==================== -->
+      <section class="day-section view-block" data-section="events">
+        <div class="day-header zone-event">
+          <div>
+            <div class="day-title">🎄 อีเวนท์พิเศษ &amp; ไฟประดับคริสต์มาส (12–16 ธ.ค. 2026)</div>
+            <div class="day-subtitle">ช่วงเวลาที่โตเกียวโรแมนติกที่สุดของปี — ปักหมุดครบทุกจุดเข้าฟรีและตลาดคริสต์มาส</div>
+          </div>
+          <span class="day-badge">Winter Illumination</span>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-cat-rail cat-event"><span class="cat-rail-text">🎄 ไฟหนาว</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="time-tag">ถึง 25 ธ.ค. 2026</span>
+                <span class="badge b-event">🎟️ แนะนำจองตั๋ว</span>
+              </div>
+              <div class="card-title">Tokyo Christmas Market 2026</div>
+              <div class="card-jp">Shiba Park (ติด Tokyo Tower) &amp; Shin-Toyosu</div>
+              <div class="card-desc">พีระมิดคริสต์มาสไม้สูง 14 เมตรจากเยอรมนี บูธอาหารยุโรป ไวน์อุ่น Glühwein และของที่ระลึก แนะนำจองบัตรล่วงหน้าเพื่อเข้าช่อง Fast Entry และรับแก้วมักลิมิเต็ด</div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Shiba+Park+Tokyo+Tower" target="_blank" rel="noopener">📍 Shiba Park</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-cat-rail cat-event"><span class="cat-rail-text">💙 ไฟหนาว</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="time-tag">17:00 – 22:00 น.</span>
+                <span class="badge b-spot">เข้าฟรี</span>
+              </div>
+              <div class="card-title">Shibuya Ao no Dokutsu (Blue Cave)</div>
+              <div class="card-jp">เปิดไฟวันแรก 11 ธ.ค. 2026 • ช่วงเราไปพอดี!</div>
+              <div class="card-desc">อุโมงค์ต้นไม้ประดับไฟสีน้ำเงินสะท้อนแผ่นสะท้อนแสงบนพื้นยาว 250 เมตร ตั้งแต่ถนน Koen-dori ถึงสวน Yoyogi ถ่ายรูปออกมาสวยเหมือนอยู่ในถ้ำน้ำแข็ง</div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Shibuya+Blue+Cave+Yoyogi+Park" target="_blank" rel="noopener">📍 Shibuya Blue Cave</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-cat-rail cat-event"><span class="cat-rail-text">✨ ไฟหนาว</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="time-tag">17:00 – 23:00 น.</span>
+                <span class="badge b-spot">เข้าฟรี</span>
+              </div>
+              <div class="card-title">Roppongi Hills Keyakizaka Illumination</div>
+              <div class="card-jp">六本木ヒルズ けやき坂</div>
+              <div class="card-desc">จุดถ่ายรูปมหาชนที่โรแมนติกที่สุดในโตเกียว ถนนต้นไม้ไฟสีขาว-น้ำเงิน 800,000 ดวงที่มีฉากหลังเป็นหอคอย Tokyo Tower สีส้มอร่าม</div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Roppongi+Hills+Keyakizaka+Dori" target="_blank" rel="noopener">📍 Roppongi Keyakizaka</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-cat-rail cat-event"><span class="cat-rail-text">✨ ไฟหนาว</span></div>
+            <div class="card-body">
+              <div class="card-top">
+                <span class="time-tag">16:30 – 24:00 น.</span>
+                <span class="badge b-spot">เข้าฟรี • ใกล้โรงแรม</span>
+              </div>
+              <div class="card-title">Shinjuku Minamilumi</div>
+              <div class="card-jp">Shinjuku Southern Terrace (ทางเดินกลับโรงแรม)</div>
+              <div class="card-desc">ไฟประดับอบอุ่นตลอดแนวสะพานเดินเท้าฝั่งทิศใต้ของสถานีชินจูกุ เดินผ่านแวะถ่ายรูปได้ทุกคืนก่อนกลับเข้าพักที่ Keio Presso Inn Shinjuku</div>
+              <div class="card-actions">
+                <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Shinjuku+Southern+Terrace" target="_blank" rel="noopener">📍 Shinjuku Southern Terrace</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== SURVIVAL GUIDE, CHECKLIST & JAPANESE VOICE PHRASES ==================== -->
+      <section class="day-section view-block" data-section="guide">
+        <div class="day-header zone-guide">
+          <div>
+            <div class="day-title">📋 คู่มือกันพลาด • เช็กลิสต์ • ประโยคญี่ปุ่นออกเสียงได้</div>
+            <div class="day-subtitle">ติ๊กเช็กลิสต์บันทึกอัตโนมัติในเครื่อง + แตะการ์ดประโยคญี่ปุ่นเพื่อฟังเสียงจริงได้เลย</div>
+          </div>
+          <span class="day-badge">Save Auto</span>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-top">
+            <span>ความคืบหน้าการเตรียมตัว</span>
+            <span id="progressText">0 / 12 รายการ (0%)</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressBar"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="check-group">
+            <h3>🚗 เอกสารขับรถ &amp; การเดินทาง</h3>
+            <label class="check-item"><input type="checkbox" data-id="c1"><span>พาสปอร์ตตัวจริง (อายุเหลือเกิน 6 เดือน) + ลงทะเบียน Visit Japan Web</span></label>
+            <label class="check-item"><input type="checkbox" data-id="c2"><span>ใบขับขี่ไทยตัวจริง + <strong>ใบขับขี่สากล IDP 1949 (เล่มขาว)</strong></span></label>
+            <label class="check-item"><input type="checkbox" data-id="c3"><span>จองรถเช่าคาวากูจิโกะ + ระบุออปชัน <strong>Studless Tires (ยางหน้าหนาว)</strong></span></label>
+            <label class="check-item"><input type="checkbox" data-id="c4"><span>จองตั๋ว Highway Bus (นาริตะ ➔ คาวากูจิโกะ 12 ธ.ค. &amp; คาวากูจิโกะ ➔ ชินจูกุ 13 ธ.ค.)</span></label>
+            <label class="check-item"><input type="checkbox" data-id="c5"><span>ซื้อบัตร <strong>JR Tokyo Wide Pass</strong> (เปิดใช้ 3 วัน: <strong>14–16 ธ.ค.</strong> รวม GALA + N'EX วันกลับ)</span></label>
+            <label class="check-item"><input type="checkbox" data-id="c6"><span>ตรวจสอบ &amp; ยืนยันเวลาไฟลต์ขากลับ AirAsia X (16 ธ.ค.)</span></label>
+          </div>
+
+          <div class="check-group">
+            <h3>🍽️ การจองร้านอาหาร มือถือ &amp; การเงิน</h3>
+            <label class="check-item"><input type="checkbox" data-id="c7"><span>จองโต๊ะ Omakase (Sushi Iwase หรือ Manten Sushi)</span></label>
+            <label class="check-item"><input type="checkbox" data-id="c8"><span>จองโต๊ะ Yakiniku (Ushigoro หรือ Jojoen)</span></label>
+            <label class="check-item"><input type="checkbox" data-id="c9"><span>จองตั๋ว Tokyo Christmas Market / Shibuya Sky (ถ้าต้องการขึ้น)</span></label>
+            <label class="check-item"><input type="checkbox" data-id="c10"><span>เพิ่มบัตร <strong>Suica / Pasmo</strong> ใน Apple Wallet + เติมเงินผ่าน YouTrip/Planet SCB</span></label>
+            <label class="check-item"><input type="checkbox" data-id="c11"><span>แลกเงินสดธนบัตร 1,000 เยน (ไว้กินตลาดปลา Tsukiji และตู้กดราเม็ง)</span></label>
+            <label class="check-item"><input type="checkbox" data-id="c12"><span>โหลดแอปติดเครื่อง: Google Maps, Tabelog, Japan Travel by NAVITIME, AirAsia MOVE</span></label>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 12px;">
+          <article class="card">
+            <div class="card-cat-rail cat-tip"><span class="cat-rail-text">🚗 ทิปส์</span></div>
+            <div class="card-body">
+              <div class="card-top"><span class="badge b-tip">🚗 กฎเหล็กขับรถญี่ปุ่นหน้าหนาว</span></div>
+              <div class="card-title">สิ่งที่มือใหม่ขับรถรอบฟูจิห้ามพลาด</div>
+              <div class="card-desc">
+                <ul>
+                  <li><strong>ห้ามเลี้ยวซ้ายผ่านตลอดเด็ดขาด</strong> เว้นแต่มีป้ายลูกศรไฟเขียวอนุญาต</li>
+                  <li>เจอป้ายสามเหลี่ยมคว่ำสีแดง <strong>止まれ (Tomare)</strong> ต้องหยุดรถให้ล้อนิ่งสนิท 100% ทุกครั้ง</li>
+                  <li><strong>ระวัง Black Ice</strong> ช่วงค่ำรอบโมโตสุโกะ โกเท็มบะ และยามานากะ ห้ามเบรกกะทันหัน</li>
+                  <li>ก่อนคืนรถต้อง <strong>เติมน้ำมันให้เต็มถัง (Regular / ป้ายสีแดง)</strong> และเก็บใบเสร็จให้พนักงานดู</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-cat-rail cat-eat"><span class="cat-rail-text">🍜 ทิปส์</span></div>
+            <div class="card-body">
+              <div class="card-top"><span class="badge b-food">🍜 มารยาทการกิน &amp; ทริคสายกิน</span></div>
+              <div class="card-title">กฎพื้นฐานในร้านอาหารญี่ปุ่น</div>
+              <div class="card-desc">
+                <ul>
+                  <li><strong>ห้ามเดินไปนั่งโต๊ะเอง:</strong> ยืนรอหน้าร้านแล้วชูนิ้วบอกจำนวนคน (2 คน) พนักงานจะพาไปนั่ง</li>
+                  <li><strong>ไม่มีวัฒนธรรมให้ทิป</strong> จ่ายเงินตามบิลที่เคาน์เตอร์ (วางเงินบนถาดเล็กๆ ไม่ส่งใส่มือโดยตรง)</li>
+                  <li><strong>เช็กคะแนนร้านด้วย Tabelog:</strong> ถ้าได้ <strong>3.50 ขึ้นไป</strong> ถือว่าอร่อยระดับเทพ</li>
+                  <li><strong>Tax-Free:</strong> ซื้อครบ 5,500 เยนต่อร้านต่อวัน พกพาสปอร์ตตัวจริงเสมอ (ของกิน/เครื่องสำอางที่ซีลถุง ห้ามแกะใช้ก่อนออกนอกญี่ปุ่น)</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        
+        <div class="check-group" style="margin-top: 12px;">
+          <h3>🗣️ ประโยคภาษาญี่ปุ่นเอาตัวรอด <span class="badge b-spot">🔊 กดที่ปุ่มเพื่อออกเสียงญี่ปุ่นได้เลย</span></h3>
+
+          <div class="phrase-cat-label">🚻 ห้องน้ำ (Toilet)</div>
+          <div class="phrase-grid">
+            <button type="button" class="phrase-card" data-speak="トイレはどこですか？">
+              <div class="phrase-head-row">
+                <div class="phrase-th">ห้องน้ำอยู่ที่ไหนครับ/ค่ะ?</div>
+                <span class="speak-pill">🔊 ฟังเสียง</span>
+              </div>
+              <div class="phrase-jp">トイレはどこですか？</div>
+              <div class="phrase-thai-read">อ่านว่า: โท-อิ-เระ วะ โด-โกะ เดส-กะ?</div>
+              <div class="phrase-romaji">Toire wa doko desu ka?</div>
+            </button>
+
+            <button type="button" class="phrase-card" data-speak="トイレを借りてもいいですか？">
+              <div class="phrase-head-row">
+                <div class="phrase-th">ขอเข้าห้องน้ำหน่อยได้ไหมครับ/ค่ะ?</div>
+                <span class="speak-pill">🔊 ฟังเสียง</span>
+              </div>
+              <div class="phrase-jp">トイレを借りてもいいですか？</div>
+              <div class="phrase-thai-read">อ่านว่า: โท-อิ-เระ โอะ คา-ริ-เทะ-โมะ อี เดส-กะ?</div>
+              <div class="phrase-romaji">Toire wo karitemo ii desu ka?</div>
+            </button>
+          </div>
+
+          <div class="phrase-cat-label">🗺️ การถามทาง &amp; รถไฟ (Directions)</div>
+          <div class="phrase-grid">
+            <button type="button" class="phrase-card" data-speak="すみません、ここはどう行きますか？">
+              <div class="phrase-head-row">
+                <div class="phrase-th">ขอโทษครับ/ค่ะ ที่นี่ไปยังไง? (ชี้แผนที่)</div>
+                <span class="speak-pill">🔊 ฟังเสียง</span>
+              </div>
+              <div class="phrase-jp">すみません、ここはどう行きますか？</div>
+              <div class="phrase-thai-read">อ่านว่า: ซุ-มิ-มา-เซ็น, โค-โกะ วะ โด อิ-คิ-มัส-กะ?</div>
+              <div class="phrase-romaji">Sumimasen, koko wa dou ikimasu ka?</div>
+            </button>
+
+            <button type="button" class="phrase-card" data-speak="駅はどこですか？">
+              <div class="phrase-head-row">
+                <div class="phrase-th">สถานีรถไฟอยู่ที่ไหนครับ/ค่ะ?</div>
+                <span class="speak-pill">🔊 ฟังเสียง</span>
+              </div>
+              <div class="phrase-jp">駅はどこですか？</div>
+              <div class="phrase-thai-read">อ่านว่า: เอ-กิ วะ โด-โกะ เดส-กะ?</div>
+              <div class="phrase-romaji">Eki wa doko desu ka?</div>
+            </button>
+
+            <button type="button" class="phrase-card" data-speak="ここから歩いて遠いですか？">
+              <div class="phrase-head-row">
+                <div class="phrase-th">จากตรงนี้เดินไปไกลไหมครับ/ค่ะ?</div>
+                <span class="speak-pill">🔊 ฟังเสียง</span>
+              </div>
+              <div class="phrase-jp">ここから歩いて遠いですか？</div>
+              <div class="phrase-thai-read">อ่านว่า: โค-โกะ คา-ระ อะ-รุ-อิ-เทะ โท-อิ เดส-กะ?</div>
+              <div class="phrase-romaji">Koko kara aruite tooi desu ka?</div>
+            </button>
+
+            <button type="button" class="phrase-card" data-speak="この電車は新宿に行きますか？">
+              <div class="phrase-head-row">
+                <div class="phrase-th">รถไฟขบวนนี้ไปชินจูกุไหมครับ/ค่ะ?</div>
+                <span class="speak-pill">🔊 ฟังเสียง</span>
+              </div>
+              <div class="phrase-jp">この電車は新宿に行きますか？</div>
+              <div class="phrase-thai-read">อ่านว่า: โค-โนะ เด็น-ฉะ วะ ชิน-จู-กุ นิ อิ-คิ-มัส-กะ?</div>
+              <div class="phrase-romaji">Kono densha wa Shinjuku ni ikimasu ka?</div>
+            </button>
+          </div>
+
+          <div class="phrase-cat-label">🍽️ ร้านอาหาร ช้อปปิ้ง &amp; เติมน้ำมัน</div>
+          <div class="phrase-grid">
+            <button type="button" class="phrase-card" data-speak="二人です">
+              <div class="phrase-head-row">
+                <div class="phrase-th">มากัน 2 คนครับ/ค่ะ</div>
+                <span class="speak-pill">🔊 ฟังเสียง</span>
+              </div>
+              <div class="phrase-jp">二人です</div>
+              <div class="phrase-thai-read">อ่านว่า: ฟุ-ตา-ริ เดส</div>
+              <div class="phrase-romaji">Futari desu</div>
+            </button>
+
+            <button type="button" class="phrase-card" data-speak="レギュラー満タンお願いします">
+              <div class="phrase-head-row">
+                <div class="phrase-th">เติมน้ำมันเต็มถัง (เบนซินธรรมดา)</div>
+                <span class="speak-pill">🔊 ฟังเสียง</span>
+              </div>
+              <div class="phrase-jp">レギュラー満タンお願いします</div>
+              <div class="phrase-thai-read">อ่านว่า: เร-กิว-ลา มัน-ตัน โอ-เน-ไก-ชิ-มัส</div>
+              <div class="phrase-romaji">Regular mantan onegaishimasu</div>
+            </button>
+
+            <button type="button" class="phrase-card" data-speak="レシートをお願いします">
+              <div class="phrase-head-row">
+                <div class="phrase-th">ขอใบเสร็จด้วยครับ/ค่ะ</div>
+                <span class="speak-pill">🔊 ฟังเสียง</span>
+              </div>
+              <div class="phrase-jp">レシートをお願いします</div>
+              <div class="phrase-thai-read">อ่านว่า: เร-ชี-โตะ โอะ โอ-เน-ไก-ชิ-มัส</div>
+              <div class="phrase-romaji">Reshito wo onegaishimasu</div>
+            </button>
+
+            <button type="button" class="phrase-card" data-speak="免税できますか？">
+              <div class="phrase-head-row">
+                <div class="phrase-th">ขอทำ Tax-Free ครับ/ค่ะ</div>
+                <span class="speak-pill">🔊 ฟังเสียง</span>
+              </div>
+              <div class="phrase-jp">免税できますか？</div>
+              <div class="phrase-thai-read">อ่านว่า: เมน-เซ เด-คิ-มัส-กะ?</div>
+              <div class="phrase-romaji">Menzei dekimasu ka?</div>
+            </button>
+
+            <button type="button" class="phrase-card" data-speak="お会計お願いします">
+              <div class="phrase-head-row">
+                <div class="phrase-th">เก็บเงินด้วยครับ/ค่ะ</div>
+                <span class="speak-pill">🔊 ฟังเสียง</span>
+              </div>
+              <div class="phrase-jp">お会計お願いします</div>
+              <div class="phrase-thai-read">อ่านว่า: โอ-ไค-เค โอ-เน-ไก-ชิ-มัส</div>
+              <div class="phrase-romaji">Okaikei onegaishimasu</div>
+            </button>
+
+            <button type="button" class="phrase-card" data-speak="とても美味しかったです！">
+              <div class="phrase-head-row">
+                <div class="phrase-th">อร่อยมากเลยครับ/ค่ะ!</div>
+                <span class="speak-pill">🔊 ฟังเสียง</span>
+              </div>
+              <div class="phrase-jp">とても美味しかったです！</div>
+              <div class="phrase-thai-read">อ่านว่า: โท-เท-โมะ โอ-อิ-ชิ-คัต-ตะ เดส!</div>
+              <div class="phrase-romaji">Totemo oishikatta desu!</div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div><strong>Japan Winter Trip 2026</strong> • ทริปญี่ปุ่นครั้งแรกของ <strong>น้องแพรวและผัวของเค้า</strong></div>
+        <div style="margin-top:4px;">ภาพถ่ายทางอากาศจาก Esri World Imagery • กดปุ่มสลับเป็นแผนที่ถนนหรือซูมเฉพาะโซนได้ทันที</div>
+
+        
+        <div class="secret-pd-trigger" id="secretPdTrigger" title="แตะเบาๆ">冬 • 11–16 DEC 2026 • P♡D</div>
+        <div class="secret-footer-love" id="secretFooterLove">
+          <div style="font-weight:700; margin-bottom:4px;">💌 ข้อความลับถึงน้องแพรว</div>
+          <div>ไม่ว่าจะอากาศติดลบที่ฟูจิ หิมะตกที่ GALA หรือเดินหลงทางในโตเกียว... แค่มีแพรวเดินจับมือไปด้วยกัน พี่ก็มีความสุขที่สุดแล้วนะ ❤️</div>
+          <div style="margin-top:8px;">
+            <button type="button" class="love-voice-btn" id="secretFooterVoiceBtn">🔊 ずっと一緒にいようね (อยู่ด้วยกันตลอดไปนะ)</button>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  
+  <div class="love-modal-backdrop" id="loveModal" role="dialog" aria-modal="true" aria-labelledby="loveModalTitle">
+    <div class="love-letter-card">
+      <div class="love-stamp-big">愛</div>
+      <div class="love-letter-title" id="loveModalTitle">ตราประทับลับปลดล็อกแล้ว ❤️</div>
+      <div class="love-letter-body">
+        ทริปญี่ปุ่นครั้งนี้เป็นครั้งแรกของเรา...<br>
+        ขอบคุณที่เข้ามาเป็นความสุขในทุกๆ วันของพี่นะแพรว<br>
+        <strong>พี่รักแพรวนะ</strong> อยู่เที่ยวด้วยกันไปอีกหลายสิบปีเลยนะ! 🇯🇵❄️💕
+      </div>
+      <div class="love-letter-actions">
+        <button type="button" class="love-voice-btn" id="loveVoiceBtn">🔊 ฟังบอกรักภาษาญี่ปุ่น</button>
+        <button type="button" class="love-close-btn" id="loveCloseBtn">เก็บใส่ใจ (ปิด)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tts-toast" id="ttsToast" role="status" aria-live="polite"></div>
+  <button class="fab-top" id="backToTop" title="กลับขึ้นด้านบน" aria-label="กลับขึ้นด้านบน">↑</button>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <script>
+    (function () {
+      // ================================================================
+      // 1. JAPANESE SPEECH SYNTHESIS (ข้อ 7 — กดแล้วมีเสียงญี่ปุ่นจริง)
+      // ================================================================
+      let jaVoice = null;
+      let toastTimer = null;
+      const ttsToast = document.getElementById('ttsToast');
+
+      function showToast(msg) {
+        if (!ttsToast) return;
+        ttsToast.textContent = msg;
+        ttsToast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => ttsToast.classList.remove('show'), 2200);
+      }
+
+      function pickJapaneseVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const jaVoices = voices.filter(v => (v.lang || '').toLowerCase().replace('_', '-').startsWith('ja'));
+        if (!jaVoices.length) return null;
+        // Prefer natural iOS/Google Japanese voices
+        return (
+          jaVoices.find(v => /kyoko|o-ren|google/i.test(v.name)) ||
+          jaVoices.find(v => v.lang.toLowerCase() === 'ja-jp') ||
+          jaVoices[0]
+        );
+      }
+
+      if ('speechSynthesis' in window) {
+        jaVoice = pickJapaneseVoice();
+        window.speechSynthesis.onvoiceschanged = () => {
+          jaVoice = pickJapaneseVoice();
+        };
+      }
+
+      function speakJapanese(text, triggerEl) {
+        if (!('speechSynthesis' in window)) {
+          showToast('เบราว์เซอร์นี้ไม่รองรับการออกเสียง กรุณาเปิดใน Chrome หรือ Safari');
+          return;
+        }
+
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+
+        document.querySelectorAll('.phrase-card.speaking').forEach(el => el.classList.remove('speaking'));
+
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'ja-JP';
+        utter.rate = 0.92;
+        utter.pitch = 1.0;
+
+        if (!jaVoice) jaVoice = pickJapaneseVoice();
+        if (jaVoice) utter.voice = jaVoice;
+
+        let safetyTimer = null;
+        if (triggerEl && triggerEl.classList.contains('phrase-card')) {
+          triggerEl.classList.add('speaking');
+          safetyTimer = setTimeout(() => triggerEl.classList.remove('speaking'), 5500);
+        }
+
+        utter.onend = () => {
+          clearTimeout(safetyTimer);
+          if (triggerEl) triggerEl.classList.remove('speaking');
+        };
+
+        utter.onerror = () => {
+          clearTimeout(safetyTimer);
+          if (triggerEl) triggerEl.classList.remove('speaking');
+        };
+
+        window.speechSynthesis.speak(utter);
+        showToast('🔊 กำลังออกเสียง: ' + text);
+      }
+
+      document.querySelectorAll('[data-speak]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          speakJapanese(btn.dataset.speak, btn);
+        });
+      });
+
+      // ================================================================
+      // 2. SCROLL & HIGHLIGHT TIMELINE CARD
+      // ================================================================
+      function jumpToCard(targetId) {
+        const card = document.getElementById(targetId);
+        if (!card) return;
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.classList.remove('card-highlight');
+        void card.offsetWidth;
+        card.classList.add('card-highlight');
+        setTimeout(() => card.classList.remove('card-highlight'), 1900);
+      }
+
+      // ================================================================
+      // 3. AERIAL / SATELLITE ROUTE MAPS (LEAFLET + ESRI WORLD IMAGERY)
+      // ================================================================
+      const mapRegistry = {};
+
+      const MAP_CONFIGS = {
+        'map-day1': {
+          pins: [
+            { num: '1', lat: 35.7730, lng: 140.3874, color: '#475569', label: 'นาริตะ T2', dir: 'top', target: 'd1-s1' },
+            { num: '2', lat: 35.4983, lng: 138.7687, color: '#1E4E79', label: 'คาวากูจิโกะ (รับรถ)', dir: 'top', target: 'd1-s3' },
+            { num: '3', lat: 35.4840, lng: 138.5900, color: '#1E6385', label: 'โชจิโกะ / โมโตสุโกะ', dir: 'left', target: 'd1-s4' },
+            { num: '4', lat: 35.2248, lng: 138.6137, color: '#C26D12', label: 'ฟูจิโนะมิยะ • Uruoitei', dir: 'bottom', target: 'd1-s5' },
+            { num: '5', lat: 35.3025, lng: 138.9347, color: '#C23B67', label: 'โกเท็มบะ • MaxValu', dir: 'right', target: 'd1-s6' },
+            { num: '6', lat: 35.4173, lng: 138.8674, color: '#2E6F5E', label: '🏨 Hotel Nishimura', dir: 'right', target: 'd1-s7' }
+          ],
+          landmarks: [
+            { lat: 35.3606, lng: 138.7274, label: '🗻 ยอดภูเขาไฟฟูจิ' }
+          ],
+          routes: [
+            {
+              coords: [[35.7730, 140.3874], [35.6762, 139.6503], [35.4983, 138.7687]],
+              color: '#CBD5E1', weight: 3.5, dashArray: '8, 7', opacity: 0.9
+            },
+            {
+              coords: [
+                [35.4983, 138.7687],
+                [35.4995, 138.6850],
+                [35.4840, 138.5900],
+                [35.4200, 138.5750],
+                [35.2248, 138.6137],
+                [35.2450, 138.8000],
+                [35.3025, 138.9347],
+                [35.4173, 138.8674]
+              ],
+              color: '#38BDF8', weight: 4.5, opacity: 0.95
+            }
+          ],
+          views: {
+            all: [[35.16, 138.48], [35.84, 140.50]],
+            fujiLoop: [[35.18, 138.50], [35.55, 139.02]]
+          }
+        },
+
+        'map-day2': {
+          pins: [
+            { num: '1', lat: 35.4241, lng: 138.9056, color: '#1E6385', label: 'Hirano Beach', dir: 'bottom', target: 'd2-s1' },
+            { num: '2', lat: 35.4601, lng: 138.8328, color: '#257494', label: 'Oshino Hakkai', dir: 'right', target: 'd2-s2' },
+            { num: '3', lat: 35.5012, lng: 138.8014, color: '#C73E3A', label: 'เจดีย์แดง Chureito', dir: 'top', target: 'd2-s3' },
+            { num: '4', lat: 35.4983, lng: 138.7687, color: '#C26D12', label: 'Houtou & คืนรถ', dir: 'left', target: 'd2-s4' },
+            { num: '5', lat: 35.6873, lng: 139.6929, color: '#2E6F5E', label: '🏨 Keio Presso Inn', dir: 'top', target: 'd2-s5' },
+            { num: '6', lat: 35.6644, lng: 139.6987, color: '#6B4C9A', label: 'Shibuya Blue Cave', dir: 'bottom', target: 'd2-s6' },
+            { num: '7', lat: 35.6914, lng: 139.7047, color: '#C26D12', label: '🥩 Ushigoro', dir: 'right', target: 'd2-s7' }
+          ],
+          routes: [
+            {
+              coords: [[35.4241, 138.9056], [35.4601, 138.8328], [35.5012, 138.8014], [35.4983, 138.7687]],
+              color: '#38BDF8', weight: 4.5, opacity: 0.95
+            },
+            {
+              coords: [[35.4983, 138.7687], [35.6130, 138.9430], [35.6580, 139.3380], [35.6873, 139.6929]],
+              color: '#34D399', weight: 4, dashArray: '9, 7', opacity: 0.95
+            },
+            {
+              coords: [[35.6873, 139.6929], [35.6644, 139.6987], [35.6914, 139.7047]],
+              color: '#FB7185', weight: 4.5, opacity: 0.95
+            }
+          ],
+          views: {
+            all: [[35.38, 138.70], [35.76, 139.80]],
+            fujiMorning: [[35.40, 138.72], [35.53, 138.95]],
+            tokyoEvening: [[35.652, 139.680], [35.702, 139.720]]
+          }
+        },
+
+        'map-day3': {
+          pins: [
+            { num: '1', lat: 35.6812, lng: 139.7671, color: '#4B5563', label: 'สถานี Tokyo (ชินคันเซ็น)', dir: 'right', target: 'd3-s1' },
+            { num: '2', lat: 36.9506, lng: 138.7995, color: '#1E6385', label: '❄️ GALA Yuzawa', dir: 'top', target: 'd3-s2' },
+            { num: '3', lat: 35.6656, lng: 139.7109, color: '#C26D12', label: '🍣 Ginza Onodera', dir: 'left', target: 'd3-s3' },
+            { num: '4', lat: 35.6596, lng: 139.7299, color: '#6B4C9A', label: 'Roppongi Keyakizaka', dir: 'bottom', target: 'd3-s4' },
+            { num: '5', lat: 35.6553, lng: 139.7484, color: '#6B4C9A', label: '🎄 Christmas Market', dir: 'right', target: 'd3-s4' }
+          ],
+          landmarks: [
+            { lat: 36.9114, lng: 138.7667, label: '🎿 Kagura Ski (ทางเลือก)' }
+          ],
+          /* จุดลับที่ 3: หมุดหัวใจลับบนยอดเขา GALA Yuzawa (ระฆังแห่งความรัก) */
+          secretHeart: {
+            lat: 36.9448,
+            lng: 138.8285,
+            popupHtml: '<div style="font-family:\'Noto Sans Thai\',sans-serif;text-align:center;line-height:1.55;max-width:210px;"><strong style="color:#BE123C;font-size:13.5px;">🔔 ระฆังแห่งความรัก GALA</strong><br><span style="font-size:12.5px;color:#374151;">ขึ้นมาสั่นระฆังด้วยกันนะแพรว<br>หิมะจะหนาวแค่ไหน พี่ก็จับมือไม่ปล่อยแน่นอน ❤️</span></div>'
+          },
+          routes: [
+            {
+              coords: [[35.6812, 139.7671], [35.9062, 139.6238], [36.3220, 139.0130], [36.9506, 138.7995]],
+              color: '#38BDF8', weight: 4.5, opacity: 0.95
+            },
+            {
+              coords: [[35.6812, 139.7671], [35.6656, 139.7109], [35.6596, 139.7299], [35.6553, 139.7484]],
+              color: '#C084FC', weight: 4.5, opacity: 0.95
+            }
+          ],
+          views: {
+            all: [[35.58, 138.65], [37.05, 139.90]],
+            galaSnow: [[36.89, 138.73], [36.98, 138.87]],
+            tokyoNight: [[35.645, 139.698], [35.690, 139.778]]
+          }
+        },
+
+        'map-day4': {
+          pins: [
+            { num: '1', lat: 35.6873, lng: 139.6929, color: '#2E6F5E', label: '🏨 ออกชินจูกุ', dir: 'left', target: 'd4-s1' },
+            { num: '2', lat: 35.6655, lng: 139.7707, color: '#C26D12', label: '🦀 ตลาดปลา Tsukiji', dir: 'bottom', target: 'd4-s1' },
+            { num: '3', lat: 35.6788, lng: 139.7634, color: '#C26D12', label: '🍣 Manten Omakase', dir: 'left', target: 'd4-s2' },
+            { num: '4', lat: 35.7148, lng: 139.7967, color: '#1E6385', label: '🏮 วัด Senso-ji', dir: 'top', target: 'd4-s3' },
+            { num: '5', lat: 35.7068, lng: 139.7765, color: '#C23B67', label: '🛍️ ตึกม่วง Ueno', dir: 'top', target: 'd4-s4' },
+            { num: '6', lat: 35.6930, lng: 139.6995, color: '#C26D12', label: '🍢 Omoide Yokocho', dir: 'top', target: 'd4-s5' }
+          ],
+          routes: [
+            {
+              coords: [
+                [35.6873, 139.6929],
+                [35.6655, 139.7707],
+                [35.6788, 139.7634],
+                [35.7148, 139.7967],
+                [35.7068, 139.7765]
+              ],
+              color: '#FB7185', weight: 4.5, opacity: 0.95
+            },
+            {
+              coords: [[35.7068, 139.7765], [35.6930, 139.6995]],
+              color: '#FBBF24', weight: 3.5, dashArray: '8, 7', opacity: 0.95
+            }
+          ],
+          views: {
+            all: [[35.652, 139.675], [35.728, 139.815]],
+            eastTokyo: [[35.658, 139.750], [35.724, 139.810]]
+          }
+        },
+
+        'map-day5': {
+          pins: [
+            { num: '1', lat: 35.6873, lng: 139.6929, color: '#2E6F5E', label: '🏨 Keio Presso Inn', dir: 'left', target: 'd5-s1' },
+            { num: 'B1', lat: 35.6938, lng: 139.7010, color: '#C23B67', label: '🥩 Jojoen (Plan B)', dir: 'top', target: 'd5-s2' },
+            { num: 'B2', lat: 35.6700, lng: 139.7637, color: '#C23B67', label: '🛍️ Uniqlo Ginza (Plan B)', dir: 'bottom', target: 'd5-s2' },
+            { num: '2', lat: 35.7730, lng: 140.3874, color: '#2E6F5E', label: '🛫 Narita T2 (N\'EX ฟรี)', dir: 'top', target: 'd5-s1' }
+          ],
+          routes: [
+            {
+              coords: [[35.6873, 139.6929], [35.7050, 140.0400], [35.7730, 140.3874]],
+              color: '#34D399', weight: 4.5, opacity: 0.95
+            },
+            {
+              coords: [[35.6873, 139.6929], [35.6938, 139.7010], [35.6700, 139.7637], [35.6600, 140.0800], [35.7730, 140.3874]],
+              color: '#FBBF24', weight: 3.5, dashArray: '8, 7', opacity: 0.95
+            }
+          ],
+          views: {
+            all: [[35.60, 139.62], [35.84, 140.46]],
+            planB: [[35.658, 139.680], [35.708, 139.780]]
+          }
+        }
+      };
+
+      function createPinIcon(num, color) {
+        return L.divIcon({
+          className: 'jp-pin-icon',
+          html: `<div class="pin-hit-box"><div class="pin-visual" style="background:${color}">${num}</div></div>`,
+          iconSize: [34, 34],
+          iconAnchor: [17, 17]
+        });
+      }
+
+      function initAerialMap(mapId) {
+        const container = document.getElementById(mapId);
+        if (!container) return;
+
+        if (typeof L === 'undefined') {
+          container.innerHTML = `<div class="offline-fallback">
+            <div style="font-size:26px;margin-bottom:6px;">🛰️</div>
+            <strong>โหมดออฟไลน์ — ไม่สามารถโหลดภาพถ่ายทางอากาศได้ชั่วคราว</strong>
+            <div style="opacity:0.8;margin-top:4px;">เชื่อมต่ออินเทอร์เน็ตแล้วรีเฟรชหน้าเพื่อดูแผนที่ภาพถ่ายดาวเทียม หรือกดปุ่มเปิดรูทใน Google Maps ด้านบนครับ</div>
+          </div>`;
+          return;
+        }
+
+        const cfg = MAP_CONFIGS[mapId];
+        const map = L.map(mapId, {
+          zoomControl: true,
+          scrollWheelZoom: false,
+          attributionControl: true
+        });
+
+        const satelliteLayer = L.tileLayer(
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+          {
+            maxZoom: 18,
+            attribution: 'Aerial &copy; Esri, Maxar'
+          }
+        );
+
+        const labelsOverlay = L.tileLayer(
+          'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+          { maxZoom: 18, opacity: 0.72 }
+        );
+
+        const streetLayer = L.tileLayer(
+          'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+          {
+            maxZoom: 18,
+            attribution: '&copy; OpenStreetMap &copy; CARTO'
+          }
+        );
+
+        satelliteLayer.addTo(map);
+        labelsOverlay.addTo(map);
+
+        cfg.routes.forEach(r => {
+          L.polyline(r.coords, {
+            color: '#0F172A',
+            weight: (r.weight || 4) + 3,
+            opacity: 0.45,
+            dashArray: r.dashArray || null
+          }).addTo(map);
+
+          L.polyline(r.coords, {
+            color: r.color,
+            weight: r.weight || 4,
+            opacity: r.opacity || 0.95,
+            dashArray: r.dashArray || null
+          }).addTo(map);
+        });
+
+        if (cfg.landmarks) {
+          cfg.landmarks.forEach(lm => {
+            L.circleMarker([lm.lat, lm.lng], {
+              radius: 5,
+              fillColor: '#FFFFFF',
+              color: '#1E4E79',
+              weight: 2,
+              fillOpacity: 0.95
+            })
+            .addTo(map)
+            .bindTooltip(lm.label, {
+              permanent: true,
+              direction: 'bottom',
+              offset: [0, 6],
+              className: 'jp-map-label'
+            });
+          });
+        }
+
+        /* จุดลับที่ 3: หมุดหัวใจลับบนแผนที่ Day 3 */
+        if (cfg.secretHeart) {
+          const heartIcon = L.divIcon({
+            className: 'jp-pin-icon',
+            html: '<div class="pin-hit-box"><div class="secret-heart-pin">💗</div></div>',
+            iconSize: [34, 34],
+            iconAnchor: [17, 17]
+          });
+          L.marker([cfg.secretHeart.lat, cfg.secretHeart.lng], { icon: heartIcon })
+            .addTo(map)
+            .bindPopup(cfg.secretHeart.popupHtml);
+        }
+
+        cfg.pins.forEach(p => {
+          const marker = L.marker([p.lat, p.lng], {
+            icon: createPinIcon(p.num, p.color),
+            riseOnHover: true
+          }).addTo(map);
+
+          const offsetMap = {
+            top: [0, -16],
+            bottom: [0, 16],
+            left: [-16, 0],
+            right: [16, 0]
+          };
+
+          marker.bindTooltip(p.label, {
+            permanent: true,
+            direction: p.dir || 'top',
+            offset: offsetMap[p.dir || 'top'],
+            className: 'jp-map-label'
+          });
+
+          marker.on('click', () => jumpToCard(p.target));
+        });
+
+        map.fitBounds(cfg.views.all, { padding: [32, 32] });
+
+        mapRegistry[mapId] = {
+          map,
+          cfg,
+          mode: 'satellite',
+          currentView: 'all',
+          satelliteLayer,
+          labelsOverlay,
+          streetLayer
+        };
+      }
+
+      Object.keys(MAP_CONFIGS).forEach(initAerialMap);
+
+      function refreshVisibleMaps() {
+        setTimeout(() => {
+          Object.keys(mapRegistry).forEach(id => {
+            const el = document.getElementById(id);
+            if (!el || el.offsetParent === null) return;
+            const entry = mapRegistry[id];
+            entry.map.invalidateSize();
+            const bounds = entry.cfg.views[entry.currentView] || entry.cfg.views.all;
+            entry.map.fitBounds(bounds, { padding: [32, 32] });
+          });
+        }, 90);
+      }
+
+      window.addEventListener('resize', refreshVisibleMaps);
+
+      document.querySelectorAll('[data-zoom-group]').forEach(group => {
+        const mapId = group.dataset.zoomGroup;
+        const pills = group.querySelectorAll('.zoom-pill');
+        pills.forEach(pill => {
+          pill.addEventListener('click', () => {
+            const entry = mapRegistry[mapId];
+            if (!entry) return;
+            const key = pill.dataset.zoom;
+            entry.currentView = key;
+            pills.forEach(p => p.classList.toggle('active', p === pill));
+            entry.map.fitBounds(entry.cfg.views[key], { padding: [32, 32], animate: true });
+          });
+        });
+      });
+
+      document.querySelectorAll('[data-layer-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const entry = mapRegistry[btn.dataset.layerToggle];
+          if (!entry) return;
+          if (entry.mode === 'satellite') {
+            entry.map.removeLayer(entry.satelliteLayer);
+            entry.map.removeLayer(entry.labelsOverlay);
+            entry.streetLayer.addTo(entry.map);
+            entry.mode = 'street';
+            btn.textContent = '🛰️ สลับภาพถ่ายทางอากาศ';
+          } else {
+            entry.map.removeLayer(entry.streetLayer);
+            entry.satelliteLayer.addTo(entry.map);
+            entry.labelsOverlay.addTo(entry.map);
+            entry.mode = 'satellite';
+            btn.textContent = '🗺️ สลับแผนที่ถนน';
+          }
+        });
+      });
+
+      // ================================================================
+      // 4. VERTICAL SIDEBAR TAB FILTERING
+      // ================================================================
+      const tabs = document.querySelectorAll('.tab-btn');
+      const sections = document.querySelectorAll('.view-block');
+      const flightSection = document.getElementById('flightSection');
+
+      function applyFilter(filter) {
+        tabs.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.filter === filter);
+        });
+
+        if (filter === 'all') {
+          flightSection.classList.remove('hidden');
+          sections.forEach(sec => sec.classList.remove('hidden'));
+        } else {
+          if (filter === 'day1' || filter === 'day5') {
+            flightSection.classList.remove('hidden');
+          } else {
+            flightSection.classList.add('hidden');
+          }
+          sections.forEach(sec => {
+            sec.classList.toggle('hidden', sec.dataset.section !== filter);
+          });
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        refreshVisibleMaps();
+      }
+
+      tabs.forEach(btn => {
+        btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
+      });
+
+      // ================================================================
+      // 5. COLLAPSE / EXPAND ROUTE MAP
+      // ================================================================
+      document.querySelectorAll('[data-toggle-map]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const body = btn.closest('.route-map-card').querySelector('.route-map-body');
+          const isCollapsed = body.classList.toggle('collapsed');
+          btn.textContent = isCollapsed ? 'แสดงแผนที่' : 'ซ่อนแผนที่';
+          if (!isCollapsed) refreshVisibleMaps();
+        });
+      });
+
+      // ================================================================
+      // 6. INTERACTIVE CHECKLIST (LOCAL STORAGE ONLY)
+      // ================================================================
+      const STORAGE_KEY = 'japan_trip_2026_checklist_v4';
+      const checkboxes = document.querySelectorAll('.check-item input[type="checkbox"]');
+      const progressText = document.getElementById('progressText');
+      const progressBar = document.getElementById('progressBar');
+      const secretFooterLove = document.getElementById('secretFooterLove');
+
+      function loadChecklist() {
+        let saved = {};
+        try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) {}
+        checkboxes.forEach(cb => {
+          const isChecked = !!saved[cb.dataset.id];
+          cb.checked = isChecked;
+          cb.closest('.check-item').classList.toggle('checked', isChecked);
+        });
+        updateProgress(false);
+      }
+
+      function saveChecklist() {
+        const state = {};
+        checkboxes.forEach(cb => { state[cb.dataset.id] = cb.checked; });
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function updateProgress(triggerCelebration) {
+        const total = checkboxes.length;
+        let done = 0;
+        checkboxes.forEach(cb => { if (cb.checked) done++; });
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        progressText.textContent = `${done} / ${total} รายการ (${pct}%)`;
+        progressBar.style.width = pct + '%';
+
+        // จุดลับที่ 4B: ติ๊กครบ 100% ปลดล็อกข้อความลับด้านล่างพร้อมหิมะหัวใจ
+        if (done === total && total > 0) {
+          if (secretFooterLove) secretFooterLove.classList.add('revealed');
+          if (triggerCelebration) {
+            spawnLoveParticles(18);
+            showToast('❤️ เตรียมตัวครบ 100% แล้ว! ไปญี่ปุ่นกันนะแพรว');
+          }
+        }
+      }
+
+      checkboxes.forEach(cb => {
+        cb.addEventListener('change', () => {
+          cb.closest('.check-item').classList.toggle('checked', cb.checked);
+          saveChecklist();
+          updateProgress(true);
+        });
+      });
+
+      loadChecklist();
+
+      // ================================================================
+      // 7. HIDDEN LOVE EASTER EGGS (จุดลับที่ 2 & 4)
+      // ================================================================
+      function spawnLoveParticles(count) {
+        const symbols = ['❄️', '💗', '🌸', '❤️', '✨'];
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement('div');
+          p.className = 'love-particle';
+          p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+          p.style.left = Math.random() * 96 + 'vw';
+          p.style.fontSize = (14 + Math.random() * 14) + 'px';
+          p.style.animationDuration = (2.4 + Math.random() * 2.2) + 's';
+          p.style.animationDelay = (Math.random() * 0.8) + 's';
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 5200);
+        }
+      }
+
+      // จุดลับที่ 2: กดตราประทับญี่ปุ่น 旅 ครบ 3 ครั้ง -> เปลี่ยนเป็น 愛 + การ์ดจดหมายรัก
+      const hankoStamp = document.getElementById('hankoStamp');
+      const loveModal = document.getElementById('loveModal');
+      const loveCloseBtn = document.getElementById('loveCloseBtn');
+      const loveVoiceBtn = document.getElementById('loveVoiceBtn');
+      let hankoClicks = 0;
+      let hankoResetTimer = null;
+
+      if (hankoStamp && loveModal) {
+        hankoStamp.addEventListener('click', () => {
+          hankoClicks++;
+          clearTimeout(hankoResetTimer);
+          hankoResetTimer = setTimeout(() => { hankoClicks = 0; }, 1800);
+
+          if (hankoClicks >= 3) {
+            hankoClicks = 0;
+            hankoStamp.textContent = '愛';
+            hankoStamp.classList.add('love-unlocked');
+            loveModal.classList.add('open');
+            spawnLoveParticles(22);
+          }
+        });
+
+        loveCloseBtn.addEventListener('click', () => {
+          loveModal.classList.remove('open');
+        });
+
+        loveModal.addEventListener('click', (e) => {
+          if (e.target === loveModal) loveModal.classList.remove('open');
+        });
+
+        loveVoiceBtn.addEventListener('click', () => {
+          speakJapanese('愛してるよ');
+        });
+      }
+
+      // จุดลับที่ 4A: แตะ P♡D ที่ Footer ล่างสุด เพื่อเปิดการ์ดลับ + ปุ่มเสียงบอกรัก
+      const secretPdTrigger = document.getElementById('secretPdTrigger');
+      const secretFooterVoiceBtn = document.getElementById('secretFooterVoiceBtn');
+
+      if (secretPdTrigger && secretFooterLove) {
+        secretPdTrigger.addEventListener('click', () => {
+          const isOpen = secretFooterLove.classList.toggle('revealed');
+          if (isOpen) {
+            spawnLoveParticles(14);
+            secretFooterLove.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        });
+      }
+
+      if (secretFooterVoiceBtn) {
+        secretFooterVoiceBtn.addEventListener('click', () => {
+          speakJapanese('ずっと一緒にいようね');
+        });
+      }
+
+      // ================================================================
+      // 8. BACK TO TOP
+      // ================================================================
+      document.getElementById('backToTop').addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    })();
+  </script>
+</body>
+</html>
